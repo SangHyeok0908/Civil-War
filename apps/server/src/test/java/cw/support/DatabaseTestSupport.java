@@ -73,7 +73,7 @@ public abstract class DatabaseTestSupport {
             m.displayName = "Player " + i;
             m.riotId = "Player" + i + "#test";
             m.active = true;
-            m.allowedRoles = "TOP,JUNGLE,MIDDLE,BOTTOM,UTILITY";
+            m.allowedRoles = "";
             m.seedSkill = 50;
 
             PlayerAccountEntity account = new PlayerAccountEntity();

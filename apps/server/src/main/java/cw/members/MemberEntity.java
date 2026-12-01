@@ -25,7 +25,9 @@ public class MemberEntity {
     @Enumerated(EnumType.STRING)
     public Role secondaryRole;
 
+    /** Unused since allowed positions were removed on 2026-12-01; the column is kept. */
     public String allowedRoles;
+
     public int seedSkill;
     public long profileRevision;
 }

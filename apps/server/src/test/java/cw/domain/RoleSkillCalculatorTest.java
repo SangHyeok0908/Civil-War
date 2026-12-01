@@ -13,8 +13,7 @@ import org.junit.jupiter.api.Test;
 
 class RoleSkillCalculatorTest {
     private Member legacy() {
-        return new Member(
-                "m", "p", "Name#KR1", "Name", true, Role.TOP, null, List.of(Role.TOP), 99, 1);
+        return new Member("m", "p", "Name#KR1", "Name", true, Role.TOP, null, 99, 1);
     }
 
     @Test

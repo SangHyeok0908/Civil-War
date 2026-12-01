@@ -156,7 +156,6 @@ for (let i = 0; i < 11; i++)
         riotId: names[i] + "#TEST",
         primaryRole: roles[i % 5],
         secondaryRole: roles[(i + 1) % 5],
-        allowedRoles: roles,
       })
     ).value,
   );
