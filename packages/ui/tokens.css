@@ -1,6 +1,10 @@
+/* Bundled locally: both CSPs only allow same-origin fonts, so a CDN would be blocked. */
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+
 :root {
   color-scheme: light;
   font-family:
+    "Pretendard Variable",
     "Pretendard",
     -apple-system,
     BlinkMacSystemFont,

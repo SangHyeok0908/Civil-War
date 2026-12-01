@@ -24,6 +24,10 @@
     {
       "from": "node_modules/react-dom/LICENSE",
       "to": "third-party-licenses/react-dom.txt"
+    },
+    {
+      "from": "node_modules/pretendard/dist/LICENSE.txt",
+      "to": "third-party-licenses/pretendard.txt"
     }
   ],
   "npmRebuild": false,

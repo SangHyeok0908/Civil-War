@@ -663,3 +663,23 @@ test("ux: duplicate positions are marked in their rows before registration", asy
     0,
   );
 });
+
+test("font: Korean text renders with the bundled Pretendard", async () => {
+  const page = await launch();
+  await expect(
+    page.getByRole("heading", { name: "내전 수집기" }),
+  ).toBeVisible();
+  const font = await page.evaluate(async () => {
+    // fonts.check() also passes when no face matches, so count faces that actually loaded.
+    const faces = await document.fonts.load(
+      '600 15px "Pretendard Variable"',
+      "내전 수집기",
+    );
+    return {
+      family: getComputedStyle(document.body).fontFamily,
+      loaded: faces.filter((face) => face.status === "loaded").length,
+    };
+  });
+  expect(font.family).toMatch(/^"Pretendard Variable"/);
+  expect(font.loaded).toBeGreaterThan(0);
+});
