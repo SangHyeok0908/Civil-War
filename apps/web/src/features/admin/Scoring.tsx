@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, useRemote } from "../../api";
 import type { Rules } from "../../types";
 import {
@@ -11,10 +11,8 @@ import {
   ObjectiveRuleNote,
   WeightsTable,
 } from "../../components/Common";
-const sum = (weights: Record<string, number>) =>
-  Object.values(weights).reduce((a, b) => a + b, 0);
-// Weights step by 0.1, so anything closer than that to 100 is a rounding artefact.
-const isHundred = (total: number) => Math.abs(total - 100) < 0.05;
+import { WeightEditor } from "./WeightEditor";
+import { isHundred, total, weightChanges } from "./weights";
 function suggestId(existing: Rules[]) {
   const today = new Date()
     .toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" })
@@ -31,6 +29,25 @@ export function Scoring() {
   const [error, setError] = useState<unknown>();
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const latest = r.data?.at(-1);
+  const changes =
+    draft && latest
+      ? weightChanges(latest.weightsByRole, draft.weightsByRole)
+      : [];
+  const save = async () => {
+    setBusy(true);
+    try {
+      await api("/api/admin/scoring-versions", "POST", { ...draft, id });
+      setNotice("새 평가 기준을 저장했습니다. 전체 기록을 다시 계산합니다.");
+      r.reload();
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+      dialog.current?.close();
+    }
+  };
   useEffect(() => {
     if (!r.data?.length) return;
     setDraft(structuredClone(r.data.at(-1)));
@@ -39,12 +56,12 @@ export function Scoring() {
   const problems = draft
     ? roles.flatMap((role) => {
         const weights = draft.weightsByRole[role];
-        const total = sum(weights);
+        const sum = total(weights);
         return [
-          ...(isHundred(total)
+          ...(isHundred(sum)
             ? []
             : [
-                `${roleName[role]}의 합계가 ${total.toFixed(1)}입니다. 100이 되도록 맞춰 주세요.`,
+                `${roleName[role]}의 합계가 ${sum.toFixed(1)}입니다. 100이 되도록 맞춰 주세요.`,
               ]),
           ...(weights.win > 5
             ? [`${roleName[role]}의 승패 가중치는 5 이하여야 합니다.`]
@@ -62,8 +79,9 @@ export function Scoring() {
       </div>
       <p className="caption">
         포지션마다 어떤 항목을 얼마나 중요하게 볼지 정합니다. 포지션별 합계는
-        100, 승패 가중치는 최대 5입니다. 저장하면 지금까지의 모든 경기를 새
-        기준으로 다시 계산합니다.
+        100, 승패 가중치는 최대 5입니다. 막대를 끌거나 −, + 버튼으로 0.1씩
+        조정합니다. 저장하면 지금까지의 모든 경기를 새 기준으로 다시 계산하므로,
+        시작하기 전에 바뀐 항목을 한 번 더 확인합니다.
       </p>
       <ObjectiveRuleNote />
       {r.loading ? (
@@ -78,88 +96,32 @@ export function Scoring() {
       ) : (
         <form
           className="panel editor form-stack"
-          onSubmit={async (e) => {
+          onSubmit={(e) => {
             e.preventDefault();
             setError(undefined);
             setNotice("");
-            setBusy(true);
-            try {
-              await api("/api/admin/scoring-versions", "POST", {
-                ...draft,
-                id,
-              });
-              setNotice(
-                "새 평가 기준을 저장했습니다. 전체 기록을 다시 계산합니다.",
+            if (!changes.length)
+              return setNotice(
+                "최신 평가 기준과 동일합니다. 변경한 항목이 없어 저장하지 않았습니다.",
               );
-              r.reload();
-            } catch (e) {
-              setError(e);
-            } finally {
-              setBusy(false);
-            }
+            dialog.current?.showModal();
           }}
         >
-          <div className="table-scroll">
-            <table className="weights">
-              <thead>
-                <tr>
-                  <th>포지션</th>
-                  {Object.values(metricName).map((m) => (
-                    <th key={m}>{m}</th>
-                  ))}
-                  <th>합계</th>
-                </tr>
-              </thead>
-              <tbody>
-                {roles.map((role) => {
-                  const total = sum(draft.weightsByRole[role]);
-                  return (
-                    <tr
-                      key={role}
-                      className={isHundred(total) ? undefined : "invalid"}
-                    >
-                      <th>{roleName[role]}</th>
-                      {Object.keys(metricName).map((key) => (
-                        <td key={key}>
-                          <input
-                            aria-label={
-                              roleName[role] + " " + metricName[key] + " 가중치"
-                            }
-                            type="number"
-                            min="0"
-                            max={key === "win" ? 5 : 100}
-                            step="0.1"
-                            value={draft.weightsByRole[role][key]}
-                            onChange={(e) =>
-                              setDraft({
-                                ...draft,
-                                weightsByRole: {
-                                  ...draft.weightsByRole,
-                                  [role]: {
-                                    ...draft.weightsByRole[role],
-                                    [key]: Number(e.target.value),
-                                  },
-                                },
-                              })
-                            }
-                          />
-                        </td>
-                      ))}
-                      <td className="weights-total">
-                        {total.toFixed(1)}
-                        {!isHundred(total) && (
-                          <small>
-                            {total > 100
-                              ? `${(total - 100).toFixed(1)} 초과`
-                              : `${(100 - total).toFixed(1)} 부족`}
-                          </small>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="weight-cards">
+            {roles.map((role) => (
+              <WeightEditor
+                key={role}
+                role={role}
+                weights={draft.weightsByRole[role]}
+                onChange={(next) => {
+                  setNotice("");
+                  setDraft({
+                    ...draft,
+                    weightsByRole: { ...draft.weightsByRole, [role]: next },
+                  });
+                }}
+              />
+            ))}
           </div>
           {problems.length > 0 && (
             <div className="notice amber" role="status">
@@ -185,9 +147,52 @@ export function Scoring() {
             </small>
           </div>
           <button disabled={busy || problems.length > 0}>
-            {busy ? "저장 중…" : "새 기준 저장 및 전체 재계산"}
+            새 기준 저장 및 전체 재계산
           </button>
         </form>
+      )}
+      {draft && (
+        <dialog
+          ref={dialog}
+          className="confirm-dialog"
+          aria-labelledby="recalculate-title"
+        >
+          <h3 id="recalculate-title">
+            평가 기준을 바꾸고 전체 기록을 다시 계산할까요?
+          </h3>
+          <p>
+            지금까지 등록된 모든 경기의 점수와 랭킹을 새 기준으로 다시
+            계산합니다. 저장한 버전은 고칠 수 없습니다.
+          </p>
+          <dl>
+            <dt>새 버전 이름</dt>
+            <dd>{id}</dd>
+            <dt>바뀐 항목 {changes.length}개</dt>
+            <dd>
+              <ul>
+                {changes.map((c) => (
+                  <li key={c.role + c.metric}>
+                    {roleName[c.role]} {metricName[c.metric]}{" "}
+                    <span>{c.from}</span> → <strong>{c.to}</strong>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </dl>
+          <div className="dialog-actions">
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => dialog.current?.close()}
+            >
+              돌아가기
+            </button>
+            <button type="button" disabled={busy} onClick={save}>
+              {busy ? "저장 중…" : "재계산 시작"}
+            </button>
+          </div>
+        </dialog>
       )}
       {notice && (
         <div className="notice amber" role="status">

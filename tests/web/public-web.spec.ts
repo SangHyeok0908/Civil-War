@@ -210,6 +210,19 @@ test("mobileReadableTablesAndNavigation", async ({ page }) => {
     path: "docs/validation/assets/2026-10-28-ux-ease-mobile.png",
     fullPage: true,
   });
+  // The larger member names and the search still fit a phone without sideways scrolling.
+  await page.goto("/matches");
+  await expect(page.locator(".match-card")).toHaveCount(10);
+  await page.getByRole("combobox", { name: "참가자", exact: true }).click();
+  await expect(page.getByRole("option").first()).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-web-ux-matches-mobile.png",
+  });
   await expect(
     page.getByRole("link", { name: "팀 추천", exact: true }),
   ).toHaveCount(0);
