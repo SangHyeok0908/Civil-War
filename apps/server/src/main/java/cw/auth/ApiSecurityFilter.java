@@ -77,7 +77,9 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
         response.setHeader("Referrer-Policy", "no-referrer");
         response.setHeader(
                 "Content-Security-Policy",
-                "default-src 'self'; img-src 'self' https://ddragon.leagueoflegends.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+                // Cloudflare adds its analytics beacon to every page it proxies; the script and
+                // its report endpoint are the only outside origins code may reach.
+                "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; img-src 'self' https://ddragon.leagueoflegends.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
 
         try {
             // Match the decoded path segments used by Spring MVC, including matrix-parameter
@@ -87,6 +89,10 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
 
             if (path.startsWith("/api/")) {
                 response.setHeader("Cache-Control", "no-store");
+            } else if (!path.startsWith("/assets/")) {
+                // The page shell names the current build's hashed bundle. Without a directive,
+                // browsers reuse a pre-deploy shell for hours and request a bundle that is gone.
+                response.setHeader("Cache-Control", "no-cache");
             }
 
             if (path.startsWith("/api/collector/")

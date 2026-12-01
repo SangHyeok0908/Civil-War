@@ -247,4 +247,6 @@ ScoringRuleSet의 필드·숫자 상수는 [현재 스키마](stage3.schema.json
 
 `GET /api/assets`는 [공통 자산 목록](../../packages/game-assets/catalog.json)에 고정한 Data Dragon(공식 게임 이미지·이름 자료) 버전과 한국어 챔피언·아이템 이름·이미지 파일명을 반환한다. 같은 이미지 기준 경로에 `profileicon/<번호>.png`를 붙여 참가자 사진을 표시한다. 새 아이콘이 이 버전에 없거나 이미지 호스트가 실패하면 대체 표시를 사용한다. 경기 기록 이미지 오류에서는 기존 숫자 ID를 유지한다.
 
-정적 웹 화면은 서버와 같은 Spring JAR(자바 실행 묶음)에서 제공한다. 단일 페이지 앱(SPA)의 index fallback은 `/`, `/matches`, `/matches/:key`, `/members`, `/members/:id`, `/rankings`, `/teams`, `/admin`, `/admin/:page`에만 적용하며 `/api`는 처리하지 않는다. CSP(브라우저 콘텐츠 보안 정책)는 이미지 출처로 자기 서버와 `https://ddragon.leagueoflegends.com`만 허용한다.
+정적 웹 화면은 서버와 같은 Spring JAR(자바 실행 묶음)에서 제공한다. 단일 페이지 앱(SPA)의 index fallback은 `/`, `/matches`, `/matches/:key`, `/members`, `/members/:id`, `/rankings`, `/teams`, `/admin`, `/admin/:page`에만 적용하며 `/api`는 처리하지 않는다. CSP(브라우저 콘텐츠 보안 정책)는 이미지 출처로 자기 서버와 `https://ddragon.leagueoflegends.com`만 허용한다. 스크립트 출처는 자기 서버와 `https://static.cloudflareinsights.com`, 스크립트가 요청을 보낼 수 있는 대상은 자기 서버와 `https://cloudflareinsights.com`만 허용한다. 두 외부 주소는 Cloudflare(운영 서버 앞단의 중계 서비스)가 화면에 자동으로 넣는 방문 통계 스크립트와 그 보고 주소다.
+
+`/api/*`와 `/assets/*`를 제외한 응답은 `Cache-Control: no-cache`를 사용한다. 브라우저는 화면 뼈대(HTML)를 저장하되 사용할 때마다 서버에 최신 여부를 확인하고, 바뀌지 않았으면 본문 없는 304 응답을 받는다. 뼈대는 빌드마다 이름이 바뀌는 `/assets/*` 묶음 파일을 가리키므로, 배포 전에 저장한 뼈대를 확인 없이 다시 쓰면 서버에 없는 파일을 요청해 빈 화면이 된다. `/assets/*`의 캐시 지시는 서버가 정하지 않는다.

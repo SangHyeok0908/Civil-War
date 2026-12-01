@@ -114,6 +114,41 @@ class HttpBoundaryIntegrationTest extends DatabaseTestSupport {
     }
 
     @Test
+    void pageShellIsRevalidatedOnEveryNavigation() throws Exception {
+        // A reused shell from before a deploy points at a bundle the server no longer has.
+        for (String path : List.of("/", "/matches", "/members/any", "/admin", "/index.html")) {
+            MockHttpServletResponse response = mvc.perform(get(path)).andReturn().getResponse();
+            assertThat(response.getStatus()).as(path).isEqualTo(200);
+            assertThat(response.getHeader("Cache-Control")).as(path).isEqualTo("no-cache");
+        }
+
+        assertThat(
+                        mvc.perform(get("/api/members"))
+                                .andReturn()
+                                .getResponse()
+                                .getHeader("Cache-Control"))
+                .isEqualTo("no-store");
+    }
+
+    @Test
+    void contentPolicyAdmitsOnlyTheAnalyticsBeaconBesidesTheSite() throws Exception {
+        String policy =
+                mvc.perform(get("/matches"))
+                        .andReturn()
+                        .getResponse()
+                        .getHeader("Content-Security-Policy");
+        assertThat(policy.split("; "))
+                .containsExactlyInAnyOrder(
+                        "default-src 'self'",
+                        "script-src 'self' https://static.cloudflareinsights.com",
+                        "connect-src 'self' https://cloudflareinsights.com",
+                        "img-src 'self' https://ddragon.leagueoflegends.com",
+                        "frame-ancestors 'none'",
+                        "object-src 'none'",
+                        "base-uri 'self'");
+    }
+
+    @Test
     void malformedInputsArePrivateStructuredErrors() throws Exception {
         Login login = login();
 
