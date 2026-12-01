@@ -12,13 +12,10 @@ import cw.db.MutationCoordinator;
 import cw.db.ServiceState;
 import cw.riot.MemberProfileService;
 import cw.riot.SoloRankService;
-import java.util.Arrays;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.UUID;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -71,7 +68,6 @@ public class MemberService {
                 m.active,
                 m.primaryRole,
                 m.secondaryRole,
-                roles(m.allowedRoles),
                 m.seedSkill,
                 m.profileRevision,
                 rank.teamSeed(),
@@ -93,9 +89,11 @@ public class MemberService {
                 m.active(),
                 m.primaryRole(),
                 m.secondaryRole(),
-                m.allowedRoles(),
                 m.profileIconId(),
-                stored.usesHistoryRoles());
+                stored.usesHistoryRoles(),
+                m.rankTier(),
+                m.rankTier() == null ? null : m.rankDivision(),
+                m.rankTier() == null && "unranked".equals(m.rankStatus()));
     }
 
     public List<Member> list() {
@@ -129,6 +127,7 @@ public class MemberService {
         m.puuid = account.lcuPuuid;
         m.displayName = m.riotId;
         m.active = true;
+        // The column outlived the removed "allowed positions" setting and is no longer read.
         m.allowedRoles = "";
         m.seedSkill = 50;
 
@@ -164,8 +163,7 @@ public class MemberService {
                     before.active() != after.active()
                             || before.seedSkill() != after.seedSkill()
                             || before.primaryRole() != after.primaryRole()
-                            || before.secondaryRole() != after.secondaryRole()
-                            || !before.allowedRoles().equals(after.allowedRoles());
+                            || before.secondaryRole() != after.secondaryRole();
             m.profileRevision++;
 
             if (teamChanged) {
@@ -212,45 +210,6 @@ public class MemberService {
         if (m.primaryRole != null && m.primaryRole == m.secondaryRole) {
             invalid();
         }
-
-        if (input.has("allowedRoles")) {
-            JsonNode a = input.get("allowedRoles");
-
-            if (!a.isArray() || a.size() > 5) {
-                invalid();
-            }
-
-            Set<Role> values = new LinkedHashSet<>();
-
-            for (JsonNode node : a) {
-                Role r = role(node);
-
-                if (r == null || !values.add(r)) {
-                    invalid();
-                }
-            }
-
-            m.allowedRoles = String.join(",", values.stream().sorted().map(Enum::name).toList());
-        } else if (create) {
-            Set<Role> values = new TreeSet<>();
-
-            if (m.primaryRole != null) {
-                values.add(m.primaryRole);
-            }
-
-            if (m.secondaryRole != null) {
-                values.add(m.secondaryRole);
-            }
-
-            m.allowedRoles = String.join(",", values.stream().map(Enum::name).toList());
-        }
-
-        List<Role> allowed = roles(m.allowedRoles);
-
-        if ((m.primaryRole != null && !allowed.contains(m.primaryRole))
-                || (m.secondaryRole != null && !allowed.contains(m.secondaryRole))) {
-            invalid();
-        }
     }
 
     private void validateFields(JsonNode input, boolean create) {
@@ -259,20 +218,13 @@ public class MemberService {
         }
 
         Set<String> allowed =
-                new HashSet<>(
-                        Set.of("riotId", "active", "primaryRole", "secondaryRole", "allowedRoles"));
+                new HashSet<>(Set.of("riotId", "active", "primaryRole", "secondaryRole"));
 
         for (String name : input.propertyNames()) {
             if (!allowed.contains(name)) {
                 invalid();
             }
         }
-    }
-
-    private static List<Role> roles(String encoded) {
-        return encoded.isEmpty()
-                ? List.of()
-                : Arrays.stream(encoded.split(",")).map(Role::valueOf).sorted().toList();
     }
 
     private static Role role(JsonNode value) {

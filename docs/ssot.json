@@ -432,6 +432,24 @@
       "role": "historical",
       "date": "2026-12-01",
       "current": "docs/status.md"
+    },
+    {
+      "path": "docs/superpowers/decisions/2026-12-01-member-card-positions.md",
+      "role": "historical",
+      "date": "2026-12-01",
+      "current": "docs/spec.md"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-01-member-card-positions.md",
+      "role": "historical",
+      "date": "2026-12-01",
+      "current": "docs/spec.md"
+    },
+    {
+      "path": "docs/validation/2026-12-01-member-card-positions-report.md",
+      "role": "historical",
+      "date": "2026-12-01",
+      "current": "docs/status.md"
     }
   ],
   "topics": [

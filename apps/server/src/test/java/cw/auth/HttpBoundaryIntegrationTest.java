@@ -249,7 +249,7 @@ class HttpBoundaryIntegrationTest extends DatabaseTestSupport {
     }
 
     @Test
-    void allowedRoleOrderingIsNotAMutation() throws Exception {
+    void removedAllowedRolesFieldIsRejectedWithoutAMutation() throws Exception {
         Login login = login();
         long beforeProfile = members.findById("member-1").orElseThrow().profileRevision;
         MockHttpServletResponse response =
@@ -263,7 +263,7 @@ class HttpBoundaryIntegrationTest extends DatabaseTestSupport {
                                                 "{\"allowedRoles\":[\"UTILITY\",\"BOTTOM\",\"MIDDLE\",\"JUNGLE\",\"TOP\"]}"))
                         .andReturn()
                         .getResponse();
-        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(response.getStatus()).isEqualTo(422);
         assertThat(revision()).isZero();
         assertThat(jobs()).isZero();
         assertThat(members.findById("member-1").orElseThrow().profileRevision)

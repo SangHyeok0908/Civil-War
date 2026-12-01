@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, useRemote } from "../../api";
-import { MemberAvatar } from "../../components/MemberAvatar";
+import { MemberCard, MemberCardLegend } from "../../components/MemberCard";
 import type { AdminMember, Role } from "../../types";
 import {
   roles,
@@ -8,22 +8,56 @@ import {
   Loading,
   ErrorBox,
   Empty,
-  tierNames,
 } from "../../components/Common";
-function rankLabel(m: AdminMember) {
-  if (m.rankTier)
-    return `${tierNames[m.rankTier] ?? m.rankTier} ${m.rankDivision ?? ""}${m.rankStatus === "ranked" ? "" : " · 최근 조회값 사용"}`;
-  if (m.rankStatus === "unranked") return "솔로랭크 등급 없음";
+/** Only problems the owner can fix stay as text; the rank itself is an icon. */
+function accountNote(m: AdminMember) {
+  if (!m.puuid) return "게임 계정 연결 확인 중";
   if (m.rankStatus === "conflict" || m.rankStatus === "not_found")
     return "Riot ID와 계정 연결 확인 필요";
-  return "팀 추천 때 조회합니다";
+  return undefined;
+}
+/**
+ * The positions team recommendation uses, as the public list shows them: empty
+ * owner choices filled from the match history without repeating a position.
+ */
+function withHistoryRoles(m: AdminMember) {
+  const played = [m.historyPrimaryRole, m.historySecondaryRole].filter(
+    (r): r is Role => !!r,
+  );
+  const primaryRole =
+    m.primaryRole ?? played.find((r) => r !== m.secondaryRole) ?? null;
+  const secondaryRole =
+    m.secondaryRole ?? played.find((r) => r !== primaryRole) ?? null;
+  return {
+    ...m,
+    primaryRole,
+    secondaryRole,
+    rolesFromHistory:
+      primaryRole !== m.primaryRole || secondaryRole !== m.secondaryRole,
+  };
+}
+/** "번게쥐 #KR1": the game name once, the tag dimmed, the display name only if it differs. */
+function AdminName({ member: m }: { member: AdminMember }) {
+  const hash = m.riotId.lastIndexOf("#");
+  const game = hash > 0 ? m.riotId.slice(0, hash) : m.riotId;
+  const tag = hash > 0 ? m.riotId.slice(hash) : "";
+  return (
+    <>
+      <span className="riot-name">
+        {game}
+        {tag && <span className="riot-tag">{tag}</span>}
+      </span>
+      {m.displayName !== game && m.displayName !== m.riotId && (
+        <span className="riot-display">{m.displayName}</span>
+      )}
+    </>
+  );
 }
 const blank = {
   riotId: "",
   active: true,
   primaryRole: null as Role | null,
   secondaryRole: null as Role | null,
-  allowedRoles: [] as Role[],
 };
 export function MembersAdmin() {
   const result = useRemote<AdminMember[]>("/api/admin/members");
@@ -37,7 +71,7 @@ export function MembersAdmin() {
   return (
     <section>
       <div className="section-heading">
-        <h2>참가자와 가능한 포지션</h2>
+        <h2>참가자와 포지션</h2>
         <button
           onClick={() => {
             setNotice("");
@@ -51,6 +85,7 @@ export function MembersAdmin() {
         Riot ID로 참가자를 추가하고 게임 계정 정보를 자동으로 연결합니다. 현재
         포지션을 바꾸어도 과거 경기의 확정 역할은 유지됩니다.
       </p>
+      <MemberCardLegend />
       {notice && (
         <p className="notice" role="status">
           {notice}
@@ -70,37 +105,22 @@ export function MembersAdmin() {
       ) : (
         <div className="admin-members">
           {result.data.map((m) => (
-            <div
-              className={
-                "panel member-panel" + (editing === m.id ? " is-editing" : "")
-              }
+            <MemberCard
               key={m.id}
-            >
-              <div className="panel-heading">
-                <div className="member-identity">
-                  <MemberAvatar member={m} />
-                  <div>
-                    <h3>
-                      {m.displayName}{" "}
-                      {!m.active && <span className="badge">팀 추천 제외</span>}
-                    </h3>
-                    <small>
-                      {m.riotId} · {!m.puuid && "게임 계정 연결 확인 중 · "}{" "}
-                      {m.allowedRoles.map((r) => roleName[r]).join(" / ") ||
-                        "포지션 미지정"}
-                      {!m.primaryRole &&
-                        m.historyPrimaryRole &&
-                        ` · 기록 기준 ${[
-                          m.historyPrimaryRole,
-                          m.historySecondaryRole,
-                        ]
-                          .filter((r) => r)
-                          .map((r) => roleName[r!])
-                          .join(" · ")}`}
-                    </small>
-                    <small>{rankLabel(m)}</small>
-                  </div>
-                </div>
+              level={3}
+              member={withHistoryRoles(m)}
+              className={
+                "member-panel" + (editing === m.id ? " is-editing" : "")
+              }
+              name={<AdminName member={m} />}
+              rank={{
+                tier: m.rankTier,
+                division: m.rankDivision,
+                unranked: !m.rankTier && m.rankStatus === "unranked",
+                stale: !!m.rankTier && m.rankStatus !== "ranked",
+              }}
+              note={accountNote(m)}
+              action={
                 <button
                   className="secondary"
                   onClick={() => {
@@ -110,9 +130,10 @@ export function MembersAdmin() {
                 >
                   {editing === m.id ? "닫기" : "편집"}
                 </button>
-              </div>
+              }
+            >
               {editing === m.id && <MemberEditor member={m} done={done} />}
-            </div>
+            </MemberCard>
           ))}
         </div>
       )}
@@ -131,28 +152,8 @@ function MemberEditor({
   const [error, setError] = useState<unknown>();
   const [busy, setBusy] = useState(false);
   const change = (k: string, v: unknown) => setForm({ ...form, [k]: v });
-  // The server rejects a preferred position that is not also an allowed one,
-  // so choosing one ticks it and unticking one clears the preference.
   const prefer = (k: "primaryRole" | "secondaryRole", role: Role | null) =>
-    setForm({
-      ...form,
-      [k]: role,
-      allowedRoles:
-        role && !form.allowedRoles.includes(role)
-          ? [...form.allowedRoles, role]
-          : form.allowedRoles,
-    });
-  const allow = (role: Role, allowed: boolean) =>
-    setForm({
-      ...form,
-      allowedRoles: allowed
-        ? [...form.allowedRoles, role]
-        : form.allowedRoles.filter((x) => x !== role),
-      primaryRole:
-        !allowed && form.primaryRole === role ? null : form.primaryRole,
-      secondaryRole:
-        !allowed && form.secondaryRole === role ? null : form.secondaryRole,
-    });
+    setForm({ ...form, [k]: role });
   const sameRoles =
     !!form.primaryRole && form.primaryRole === form.secondaryRole;
   // An empty choice follows the match history once the member has three games.
@@ -177,7 +178,6 @@ function MemberEditor({
               active: form.active,
               primaryRole: form.primaryRole,
               secondaryRole: form.secondaryRole,
-              allowedRoles: form.allowedRoles,
             };
             const saved = await api<AdminMember>(
               "/api/admin/members" + (member ? "/" + member.id : ""),
@@ -235,21 +235,6 @@ function MemberEditor({
             주 포지션과 부 포지션은 서로 달라야 합니다.
           </p>
         )}
-        <fieldset>
-          <legend>가능한 포지션</legend>
-          <div className="checks">
-            {roles.map((r) => (
-              <label key={r}>
-                <input
-                  type="checkbox"
-                  checked={form.allowedRoles.includes(r)}
-                  onChange={(e) => allow(r, e.target.checked)}
-                />
-                {roleName[r]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
         <label className="check">
           <input
             type="checkbox"

@@ -86,16 +86,16 @@ Riot 비밀번호나 LCU 인증 토큰을 서버로 보내지 않는다. LCU에�
 | `GET /api/collector/members` | 수집기 토큰으로 LCU 계정 연결을 마친 Member 배열 조회 |
 | `GET /api/admin/members/:id` | 관리자 쿠키로 Member 1명 조회 |
 | `POST /api/admin/members` | 관리자 쓰기 인증. `riotId`만 필수, active·역할 선택. 생성한 Member, 200 |
-| `PATCH /api/admin/members/:id` | 관리자 쓰기 인증. riotId·active·primaryRole·secondaryRole·allowedRoles 일부 변경, 변경된 Member 반환 |
+| `PATCH /api/admin/members/:id` | 관리자 쓰기 인증. riotId·active·primaryRole·secondaryRole 일부 변경, 변경된 Member 반환 |
 | `GET /api/members` | 공개 [PublicMember](stage3.schema.json#/$defs/PublicMember) 배열 |
 
 계정 입력은 Riot ID만 받는다. 편집에서도 자기 자신을 제외한 같은 Riot ID를 대소문자 구분 없이 거절한다. 생성·편집의 공개 이름·PUUID·수동 실력 입력은 거절한다. 새 프로필은 `puuid:null`로 저장하고 생성 후 현재 계정 관측이 들어오면 안정적인 계정 행에 연결한다. 이름이 같은 옛 게스트 캐시만으로는 연결하지 않는다. 연결 대기는 다음 ‘롤에서 경기 가져오기’의 현재 이름 조회나 본인 기기 연결로 해소하며 그때 과거 기록을 소급한다. `displayName`은 Riot ID 전체를 따라가고 이름 변경은 회원·계정 키와 과거 기록을 유지한다. 기존 `seedSkill` 응답은 감사용 호환 필드이며 계산에 사용하지 않는다.
 
-Member의 `primaryRole`·`secondaryRole`·`allowedRoles`는 운영자가 저장한 값이고, `historyPrimaryRole`·`historySecondaryRole`은 등록 완료 경기 3경기 이상에서 많이 맡은 포지션이다(없으면 `null`). PublicMember의 세 포지션 필드는 운영자가 비워 둔 항목을 이 기록 값으로 채운, 팀 추천이 실제로 쓰는 값이며 `rolesFromHistory:true`는 그중 일부가 기록에서 왔다는 뜻이다. 채우는 규칙은 [명세](../spec.md#참가자와-포지션-관리)를 따른다. 기록 값은 저장하지 않으므로 경기 등록·정정·취소를 바로 따라간다.
+Member의 `primaryRole`·`secondaryRole`은 운영자가 저장한 값이고, `historyPrimaryRole`·`historySecondaryRole`은 등록 완료 경기 3경기 이상에서 많이 맡은 포지션이다(없으면 `null`). PublicMember의 두 포지션 필드는 운영자가 비워 둔 항목을 이 기록 값으로 채운, 팀 추천이 실제로 쓰는 값이며 `rolesFromHistory:true`는 그중 일부가 기록에서 왔다는 뜻이다. PublicMember의 `rankTier`·`rankDivision`은 아래 솔로랭크 참고 상태 가운데 마지막으로 성공한 등급이고(조회 전·등급 없음이면 `null`), `unranked:true`는 등급이 없는 상태로 저장되어 있다는 뜻이다. 조회 실패·계정 충돌 같은 상태값과 조회 시각은 공개하지 않는다. 채우는 규칙은 [명세](../spec.md#참가자와-포지션-관리)를 따른다. 기록 값은 저장하지 않으므로 경기 등록·정정·취소를 바로 따라간다.
 
 `teamSeed`, `rankStatus`, `rankTier`, `rankDivision`, `rankObservedAt`은 마지막 팀 추천에서 조회·저장한 솔로랭크 참고 상태다. 팀 추천에 한 번도 포함되지 않은 참가자는 조회 전 상태다. 등급 없음과 조회 실패를 구분하며 실패 시 최근 성공값을 유지한다. 환산 수치의 원본은 [등급 정책](../../apps/server/src/main/resources/policies/rank-seed-v1.json)이다. 계정 행을 합칠 때도 최근 성공 등급을 보존한다. Riot이 429를 돌려주면 그 대기 시간 동안 같은 서버 프로세스는 다른 계정 조회도 Riot에 보내지 않고 바로 실패로 처리한다. 이 참고값은 공개 누적 점수에 섞지 않는다. 공식 키는 서버의 `RIOT_API_KEY`에만 둔다.
 
-주·부 포지션은 서로 달라야 하고 가능한 포지션에 포함되어야 한다. 가능한 역할이 없는 참가자는 팀 추천 전에 설정이 필요하다. `active`는 팀 추천 대상이며 비활성화가 기존 기록이나 내전 후보의 등록 인원에서 제외하는 뜻은 아니다. 실제 설정 변경·게스트 연결은 계산 입력 변경 번호와 재계산을 만든다. 솔로랭크 등급 변화는 팀 추천 때 바로 반영하므로 재계산을 만들지 않는다.
+주·부 포지션은 서로 달라야 한다. 2026-12-01에 없앤 `allowedRoles`를 담은 생성·편집 요청은 다른 알 수 없는 필드와 같이 422 `INVALID_MEMBER`로 거절한다. 데이터베이스의 `allowed_roles` 열은 남아 있지만 읽지 않는다([결정 기록](../superpowers/decisions/2026-12-01-member-card-positions.md)). `active`는 팀 추천 대상이며 비활성화가 기존 기록이나 내전 후보의 등록 인원에서 제외하는 뜻은 아니다. 실제 설정 변경·게스트 연결은 계산 입력 변경 번호와 재계산을 만든다. 솔로랭크 등급 변화는 팀 추천 때 바로 반영하므로 재계산을 만들지 않는다.
 
 ### 참가자 프로필 사진
 
@@ -214,7 +214,7 @@ PublicMatch에는 `matchKey`, `startedAtUtc`, `durationSeconds`, `mapId`, `patch
 
 [MemberStats](stage3.schema.json#/$defs/MemberStats)는 games·wins·losses·winRate(0~100), 총 kills·deaths·assists, 유한한 KDA(킬·어시스트와 데스의 비율) 또는 null, perfect, null 가능한 adjustedScore·rank, status(`unrated|provisional|ranked`), byRole·byChampion 집계를 포함한다. 경기 수별 상태·점수·순위 적용 기준은 [제품 명세](../spec.md)를 따른다. 역할별·챔피언별 [RecordStats](stage3.schema.json#/$defs/RecordStats)는 경기·승패·K/D/A 합계와 kda·perfect를 담는다.
 
-팀 추천은 10명 미충족·중복·알 수 없는 회원·비활성 회원이면 422 `INVALID_TEAM_MEMBERS`다. 가능한 역할 배치가 없으면 candidates를 비우고 reason으로 이유를 전달한다. 후보 탐색·정렬·선택 범위는 [제품 명세](../spec.md)를 따른다. 캐시 키에는 revision·generationId·정렬한 회원 ID를 포함한다. 공개 추천은 직접 원격 IP별 10분 60회 제한이며 초과 시 429·`Retry-After: 600`이다. 이 메모리 제한은 재시작 시 초기화되고 전달된 IP 헤더는 신뢰하지 않는다.
+팀 추천은 10명 미충족·중복·알 수 없는 회원·비활성 회원이면 422 `INVALID_TEAM_MEMBERS`다. 모든 참가자를 모든 포지션에 배정할 수 있으므로 유효한 요청이면 후보가 1개 이상이고 `reason`은 `null`이다. `reason` 필드는 호환을 위해 남긴다. 후보 탐색·정렬·선택 범위는 [제품 명세](../spec.md)를 따른다. 캐시 키에는 revision·generationId·정렬한 회원 ID를 포함한다. 공개 추천은 직접 원격 IP별 10분 60회 제한이며 초과 시 429·`Retry-After: 600`이다. 이 메모리 제한은 재시작 시 초기화되고 전달된 IP 헤더는 신뢰하지 않는다.
 
 ## 계산 규칙 검증·게시·복구
 

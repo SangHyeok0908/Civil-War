@@ -19,7 +19,6 @@ public final class MemberContracts {
             boolean active,
             Role primaryRole,
             Role secondaryRole,
-            List<Role> allowedRoles,
             int seedSkill,
             long profileRevision,
             Double teamSeed,
@@ -38,7 +37,6 @@ public final class MemberContracts {
                 boolean active,
                 Role primaryRole,
                 Role secondaryRole,
-                List<Role> allowedRoles,
                 int seedSkill,
                 long profileRevision) {
             this(
@@ -49,7 +47,6 @@ public final class MemberContracts {
                     active,
                     primaryRole,
                     secondaryRole,
-                    allowedRoles,
                     seedSkill,
                     profileRevision,
                     null,
@@ -69,30 +66,24 @@ public final class MemberContracts {
 
         /**
          * Fills the positions the owner left empty from the match history. Owner choices always
-         * win, and a history position outside the owner's allowed positions is not used.
+         * win, and a played position the owner already chose is not repeated.
          */
         public Member withHistoryRoles() {
             List<Role> history =
                     Stream.of(historyPrimaryRole, historySecondaryRole)
                             .filter(Objects::nonNull)
                             .toList();
-            List<Role> allowed =
-                    allowedRoles.isEmpty() ? history.stream().sorted().toList() : allowedRoles;
-            List<Role> candidates = history.stream().filter(allowed::contains).toList();
             Role primary =
                     primaryRole != null
                             ? primaryRole
-                            : candidates.stream()
+                            : history.stream()
                                     .filter(r -> r != secondaryRole)
                                     .findFirst()
                                     .orElse(null);
             Role secondary =
                     secondaryRole != null
                             ? secondaryRole
-                            : candidates.stream()
-                                    .filter(r -> r != primary)
-                                    .findFirst()
-                                    .orElse(null);
+                            : history.stream().filter(r -> r != primary).findFirst().orElse(null);
             return new Member(
                     id,
                     puuid,
@@ -101,7 +92,6 @@ public final class MemberContracts {
                     active,
                     primary,
                     secondary,
-                    allowed,
                     seedSkill,
                     profileRevision,
                     teamSeed,
@@ -121,8 +111,12 @@ public final class MemberContracts {
             boolean active,
             Role primaryRole,
             Role secondaryRole,
-            List<Role> allowedRoles,
             Integer profileIconId,
             // True when some of the positions above come from the match history.
-            boolean rolesFromHistory) {}
+            boolean rolesFromHistory,
+            // The last stored solo rank; null before the first lookup or when unranked.
+            String rankTier,
+            String rankDivision,
+            // True when the last stored lookup found no solo rank.
+            boolean unranked) {}
 }

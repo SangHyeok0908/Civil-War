@@ -33,7 +33,6 @@ class ScoringServiceTest {
                                         true,
                                         Role.values()[i % 5],
                                         null,
-                                        List.of(Role.values()),
                                         50,
                                         1))
                 .toList();
@@ -248,7 +247,6 @@ class ScoringServiceTest {
                                                 m.active(),
                                                 m.primaryRole(),
                                                 m.secondaryRole(),
-                                                m.allowedRoles(),
                                                 0,
                                                 m.profileRevision()))
                         .toList();

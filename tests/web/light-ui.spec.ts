@@ -103,7 +103,7 @@ test("public member list marks only members excluded from team selection", async
 }) => {
   await page.goto("/members");
   await expect(page.locator(".member-card").first()).toBeVisible();
-  await expect(page.locator(".member-card > .badge")).toHaveCount(0);
+  await expect(page.locator(".member-card-action > .badge")).toHaveCount(0);
   await page.route("**/api/members", async (route) => {
     const response = await route.fetch();
     const members = await response.json();
@@ -111,9 +111,12 @@ test("public member list marks only members excluded from team selection", async
     await route.fulfill({ response, json: members });
   });
   await page.reload();
-  await expect(page.locator(".member-card > .badge")).toHaveCount(1);
+  await expect(page.locator(".member-card-action > .badge")).toHaveCount(1);
   await expect(
-    page.locator(".member-card").first().locator("> .badge"),
+    page
+      .locator(".member-card")
+      .first()
+      .locator(".member-card-action > .badge"),
   ).toHaveText("팀 추천 제외");
   // An excluded member cannot be picked for a team.
   await expect(
@@ -135,19 +138,137 @@ test("long Riot IDs remain readable beside admin controls on a small screen", as
   });
   await page.setViewportSize({ width: 320, height: 800 });
   await page.reload();
-  const identity = page.locator(".member-identity small").first();
-  await expect(identity).toContainText("VeryLongGameName#KR123");
+  const identity = page.locator(".admin-members .member-name").first();
+  await expect(identity).toHaveText("VeryLongGameName#KR123");
   expect(
     await identity.evaluate(
       (element) => element.scrollWidth <= element.clientWidth,
     ),
   ).toBe(true);
   await page
-    .locator(".admin-members .panel")
+    .locator(".admin-members .member-card")
     .first()
     .getByRole("button", { name: "편집", exact: true })
     .click();
   await expect(
     page.getByRole("textbox", { name: "Riot ID", exact: true }),
+  ).toBeVisible();
+});
+
+test("members and admin share one member card with a tint for history positions and a rank crest", async ({
+  page,
+  request,
+}) => {
+  await page.route("**/api/members", async (route) => {
+    const response = await route.fetch();
+    const members = await response.json();
+    Object.assign(members[0], {
+      rolesFromHistory: true,
+      rankTier: "GOLD",
+      rankDivision: "II",
+    });
+    Object.assign(members[1], { unranked: true });
+    await route.fulfill({ response, json: members });
+  });
+  await page.goto("/members");
+  const cards = page.locator(".member-card");
+  await expect(cards.first()).toBeVisible();
+  // The old "가능" line and the "기록 기준" badge are gone; the tint says it.
+  await expect(cards.filter({ hasText: /가능/ })).toHaveCount(0);
+  await expect(
+    page.locator(".member-card .badge", { hasText: "기록 기준" }),
+  ).toHaveCount(0);
+  await expect(page.locator(".member-card.from-history")).toHaveCount(1);
+  await expect(cards.first()).toHaveClass(/from-history/);
+  await expect(cards.first().locator("dt")).toHaveText([
+    "주 포지션",
+    "부 포지션",
+  ]);
+  await expect(page.locator(".member-legend")).toContainText("파란 배경");
+  await expect(page.locator(".lead-list li")).toHaveCount(2);
+  const gold = cards.first().getByTestId("rank-icon");
+  await expect(gold).toHaveAttribute("alt", "골드 II");
+  await expect(gold).toHaveAttribute("src", "/rank/gold.svg");
+  // The crest is served from this site, so the image policy lets it load.
+  await expect
+    .poll(() => gold.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  // The card-wide profile link must not cover the crest, or its tooltip never shows.
+  expect(
+    await gold.evaluate((img) => {
+      const r = img.getBoundingClientRect();
+      return (
+        document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === img
+      );
+    }),
+  ).toBe(true);
+  await expect(cards.nth(1).getByTestId("rank-icon")).toHaveAttribute(
+    "alt",
+    "솔로랭크 등급 없음",
+  );
+  // Before the first lookup nothing is shown.
+  await expect(cards.nth(2).getByTestId("rank-icon")).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-member-card-members.png",
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-member-card-members-mobile.png",
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  await page.unroute("**/api/members");
+  await expect
+    .poll(async () => (await request.get("/api/rankings")).status())
+    .toBe(200);
+  await page.reload();
+  for (let i = 0; i < 10; i++) await page.getByRole("checkbox").nth(i).check();
+  await expect(page.locator(".member-card.selected")).toHaveCount(10);
+  await page.getByRole("button", { name: "팀 추천 받기" }).click();
+  const fits = page.locator(".candidate").first().locator(".seat-fit");
+  await expect(fits).toHaveCount(10);
+  await page.locator(".candidate").first().screenshot({
+    path: "docs/validation/assets/2026-12-01-member-card-team-result.png",
+  });
+  for (const fit of await fits.allTextContents())
+    expect(fit).toMatch(/^(주|부|그 외)$/);
+  await expect(fits.filter({ hasText: "주" }).first()).toBeVisible();
+
+  await login(page, request);
+  await page.route("**/api/admin/members", async (route) => {
+    const response = await route.fetch();
+    const members = await response.json();
+    Object.assign(members[0], {
+      rankStatus: "unranked",
+      rankTier: null,
+      primaryRole: null,
+      secondaryRole: null,
+      historyPrimaryRole: "BOTTOM",
+      historySecondaryRole: null,
+    });
+    await route.fulfill({ response, json: members });
+  });
+  await page.reload();
+  const admin = page.locator(".admin-members .member-card").first();
+  const riotId = (await admin.locator(".member-name").textContent()) ?? "";
+  // The Riot ID shows once, its tag dimmed, and no second copy of the name.
+  expect(riotId).toMatch(/^[^#]+#[^#]+$/);
+  await expect(admin.locator(".riot-tag")).toHaveText(/^#/);
+  await expect(admin.locator(".riot-display")).toHaveCount(0);
+  await expect(admin).toHaveClass(/from-history/);
+  await expect(admin.locator("dd").first()).toHaveText("원딜");
+  await expect(admin.getByTestId("rank-icon")).toHaveAttribute(
+    "alt",
+    "솔로랭크 등급 없음",
+  );
+  await expect(admin).not.toContainText("솔로랭크 등급 없음");
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-member-card-admin.png",
+  });
+  await admin.getByRole("button", { name: "편집", exact: true }).click();
+  await expect(page.getByText("가능한 포지션")).toHaveCount(0);
+  await expect(
+    page.getByRole("combobox", { name: "주 포지션", exact: true }),
   ).toBeVisible();
 });
