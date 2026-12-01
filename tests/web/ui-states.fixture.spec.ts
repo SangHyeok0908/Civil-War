@@ -47,7 +47,7 @@ test("fixtureOnly selectionCannotChangeDuringPendingRecommendation", async ({
     await delay;
     await route.fulfill({ status: 202, json: { code: "RECALCULATING" } });
   });
-  await page.goto("/teams");
+  await page.goto("/members");
   const boxes = page.getByRole("checkbox");
   for (let i = 0; i < 10; i++) await boxes.nth(i).check();
   await page.getByRole("button", { name: "팀 추천 받기" }).click();

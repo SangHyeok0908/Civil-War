@@ -98,7 +98,11 @@ public class TeamService {
     }
 
     private Inputs inputs(List<String> ids) {
-        List<Member> selected = members.list().stream().filter(m -> ids.contains(m.id())).toList();
+        List<Member> selected =
+                members.list().stream()
+                        .filter(m -> ids.contains(m.id()))
+                        .map(Member::withHistoryRoles)
+                        .toList();
 
         if (selected.size() != 10 || selected.stream().anyMatch(m -> !m.active())) {
             throw new ApiException(422, "INVALID_TEAM_MEMBERS");

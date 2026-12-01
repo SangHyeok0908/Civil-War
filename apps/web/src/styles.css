@@ -1520,3 +1520,165 @@ p.notice {
     min-width: 92px;
   }
 }
+
+/* A page heading's side controls sit on the title line, not halfway up the eyebrow. */
+.page-heading {
+  align-items: flex-end;
+}
+.section-heading {
+  align-items: center;
+}
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.page-title > div {
+  min-width: 0;
+}
+/* A labelled control beside a section title reads as one line: "경기 상태 [등록 완료]". */
+.section-heading label {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.section-heading select {
+  width: auto;
+}
+
+/* The member card opens the profile; its pick box stays clickable on top. */
+.member-card {
+  position: relative;
+  padding: 20px 22px;
+}
+.member-card.selected {
+  background: var(--primary-soft);
+}
+.member-link {
+  color: var(--text);
+}
+.member-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.member-card p {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.member-card p .badge {
+  margin-left: 0;
+  padding: 2px 6px;
+  font-size: 11px;
+}
+.member-card small {
+  margin-top: 4px;
+}
+.member-card > .badge,
+.member-pick {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.member-pick {
+  position: relative;
+  z-index: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-right: -10px;
+  cursor: pointer;
+}
+
+/* Only the member filter is left, so it keeps a readable width instead of the full row. */
+.filters {
+  margin-bottom: 16px;
+}
+.filters label {
+  max-width: 360px;
+}
+
+/* Both team tables share fixed column widths so the columns line up between them. */
+.records {
+  table-layout: fixed;
+}
+.records th:nth-child(1) {
+  width: 170px;
+}
+.records th:nth-child(2) {
+  width: 135px;
+}
+.records th:nth-child(3) {
+  width: 70px;
+}
+.records th:nth-child(4) {
+  width: 100px;
+}
+.records th:nth-child(5),
+.records th:nth-child(6) {
+  width: 85px;
+}
+.records th:nth-child(7),
+.records th:nth-child(9) {
+  width: 60px;
+}
+.records th:nth-child(8) {
+  width: 80px;
+}
+.records th:nth-child(10) {
+  width: 105px;
+}
+.records th:nth-child(11) {
+  width: 235px;
+}
+@media (max-width: 760px) {
+  .section-heading {
+    align-items: center;
+  }
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filters label {
+    max-width: none;
+  }
+}
+@media (max-width: 600px) {
+  /* The pick box stays on the card's right edge; long role lines wrap instead. */
+  .member-card {
+    flex-wrap: nowrap;
+  }
+}
+
+/* The operator entry looks like a button so it does not read as "you are the operator". */
+.admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--secondary-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.admin-link:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.admin-link[aria-current="page"] {
+  border-color: transparent;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+@media (max-width: 760px) {
+  .admin-link {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+}

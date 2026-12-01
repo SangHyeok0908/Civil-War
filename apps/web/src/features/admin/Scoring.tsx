@@ -57,8 +57,10 @@ export function Scoring() {
     : [];
   return (
     <>
-      <h2>평가 기준 새 버전</h2>
-      <p className="lead">
+      <div className="section-heading">
+        <h2>평가 기준 새 버전</h2>
+      </div>
+      <p className="caption">
         포지션마다 어떤 항목을 얼마나 중요하게 볼지 정합니다. 포지션별 합계는
         100, 승패 가중치는 최대 5입니다. 저장하면 지금까지의 모든 경기를 새
         기준으로 다시 계산합니다.

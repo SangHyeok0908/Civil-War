@@ -1,4 +1,4 @@
-import { useState, useContext, useRef } from "react";
+import { useState, useRef } from "react";
 import { Pagination } from "../../../../../packages/ui/Pagination";
 import { useRemote } from "../../api";
 import type { MatchPage, PublicMember } from "../../types";
@@ -10,10 +10,7 @@ import {
   kst,
   shortPatch,
 } from "../../components/Common";
-import {
-  ChampionItemIcon,
-  CatalogContext,
-} from "../../components/ChampionItemIcon";
+import { ChampionItemIcon } from "../../components/ChampionItemIcon";
 export function MatchList({
   memberId,
   embedded = false,
@@ -21,17 +18,12 @@ export function MatchList({
   memberId?: string;
   embedded?: boolean;
 }) {
-  const catalog = useContext(CatalogContext);
   const start = useRef<HTMLElement>(null);
   const showStart = () => {
     start.current?.focus({ preventScroll: true });
     start.current?.scrollIntoView({ block: "start" });
   };
-  const [championQuery, setChampionQuery] = useState("");
-  const [filter, setFilter] = useState({
-    memberId: memberId || "",
-    championId: "",
-  });
+  const [filter, setFilter] = useState({ memberId: memberId || "" });
   const [cursor, setCursor] = useState("");
   const [previous, setPrevious] = useState<string[]>([]);
   const members = useRemote<PublicMember[]>("/api/members");
@@ -41,18 +33,6 @@ export function MatchList({
   });
   if (cursor) params.set("cursor", cursor);
   const result = useRemote<MatchPage>("/api/matches?" + params);
-  // A full name wins; otherwise a part of a name counts once it points at one champion.
-  // A bare number is still read as a champion ID so old links and tools keep working.
-  const championId = (value: string) => {
-    const query = value.trim();
-    if (!query) return "";
-    const champions = Object.entries(catalog?.champions || {});
-    const exact = champions.find(([, asset]) => asset.name === query);
-    if (exact) return exact[0];
-    if (/^\d+$/.test(query)) return query;
-    const partial = champions.filter(([, asset]) => asset.name.includes(query));
-    return partial.length === 1 ? partial[0][0] : "";
-  };
   const change = (key: string, value: string) => {
     setFilter({ ...filter, [key]: value });
     setCursor("");
@@ -69,8 +49,8 @@ export function MatchList({
           <span className="subtle">확정된 내전만 공개됩니다</span>
         </Heading>
       )}
-      <form className="filters" onSubmit={(e) => e.preventDefault()}>
-        {!memberId && (
+      {!memberId && (
+        <form className="filters" onSubmit={(e) => e.preventDefault()}>
           <label>
             참가자
             <select
@@ -85,33 +65,7 @@ export function MatchList({
               ))}
             </select>
           </label>
-        )}
-        <label>
-          챔피언
-          <input
-            list="champion-options"
-            placeholder="챔피언 이름"
-            value={championQuery}
-            onChange={(e) => {
-              const value = e.target.value;
-              setChampionQuery(value);
-              change("championId", championId(value));
-            }}
-          />
-          <datalist id="champion-options">
-            {Object.values(catalog?.champions || {})
-              .sort((a, b) => a.name.localeCompare(b.name, "ko"))
-              .map((c) => (
-                <option value={c.name} key={c.name} />
-              ))}
-          </datalist>
-        </label>
-      </form>
-      {!memberId && (
-        <p className="caption">
-          참가자와 챔피언을 함께 고르면 그 참가자가 그 챔피언으로 플레이한
-          경기만 보여 줍니다.
-        </p>
+        </form>
       )}
       {result.loading ? (
         <Loading />

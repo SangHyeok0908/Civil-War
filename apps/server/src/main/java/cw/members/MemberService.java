@@ -16,6 +16,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -35,6 +36,7 @@ public class MemberService {
     private final GuestPromotionService promotion;
     private final SoloRankService ranks;
     private final MemberProfileService profiles;
+    private final RoleHistory history;
 
     public MemberService(
             MemberRepository members,
@@ -43,7 +45,8 @@ public class MemberService {
             AccountLinkService links,
             GuestPromotionService promotion,
             SoloRankService ranks,
-            MemberProfileService profiles) {
+            MemberProfileService profiles,
+            RoleHistory history) {
         this.members = members;
         this.mutations = mutations;
         this.json = json;
@@ -51,9 +54,14 @@ public class MemberService {
         this.promotion = promotion;
         this.ranks = ranks;
         this.profiles = profiles;
+        this.history = history;
     }
 
     public Member view(MemberEntity m) {
+        return view(m, history.of(m.id));
+    }
+
+    private Member view(MemberEntity m, RoleHistory.Defaults played) {
         RankSeedSnapshot rank = ranks.snapshot(m.accountId);
         return new Member(
                 m.id,
@@ -71,26 +79,34 @@ public class MemberService {
                 rank.tier(),
                 rank.division(),
                 rank.observedAt(),
-                profiles.icon(m.id, m.riotId));
+                profiles.icon(m.id, m.riotId),
+                played.primaryRole(),
+                played.secondaryRole());
     }
 
-    public PublicMember publicView(MemberEntity m) {
+    /** The public view shows the positions team recommendation uses, history defaults included. */
+    private static PublicMember publicView(Member stored) {
+        Member m = stored.withHistoryRoles();
         return new PublicMember(
-                m.id,
-                m.displayName,
-                m.active,
-                m.primaryRole,
-                m.secondaryRole,
-                roles(m.allowedRoles),
-                profiles.icon(m.id, m.riotId));
+                m.id(),
+                m.displayName(),
+                m.active(),
+                m.primaryRole(),
+                m.secondaryRole(),
+                m.allowedRoles(),
+                m.profileIconId(),
+                stored.usesHistoryRoles());
     }
 
     public List<Member> list() {
-        return members.findAll(Sort.by("id")).stream().map(this::view).toList();
+        Map<String, RoleHistory.Defaults> played = history.all();
+        return members.findAll(Sort.by("id")).stream()
+                .map(m -> view(m, played.getOrDefault(m.id, RoleHistory.Defaults.NONE)))
+                .toList();
     }
 
     public List<PublicMember> publicList() {
-        return members.findAll(Sort.by("id")).stream().map(this::publicView).toList();
+        return list().stream().map(MemberService::publicView).toList();
     }
 
     public Member get(String id) {

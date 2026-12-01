@@ -89,7 +89,7 @@ test("aggregateKdaFromTotals and provisionalVisible", async ({
   });
 });
 test("anonymousTeamChoices and keyboard selection", async ({ page }) => {
-  await page.goto("/teams");
+  await page.goto("/members");
   await expect(page.getByRole("checkbox")).toHaveCount(11);
   const boxes = page.getByRole("checkbox");
   await boxes.first().focus();
@@ -132,10 +132,11 @@ test("paginationAndSameParticipantFilters", async ({ page, request }) => {
   const other = selected.items[0].participants.find(
     (p: any) => p.memberId !== state().members[10].id,
   );
-  await page
-    .getByRole("combobox", { name: "챔피언", exact: true })
-    .fill(String(other.championId));
-  await expect(page.getByText("아직 등록된 기록이 없습니다.")).toBeVisible();
+  // The history list filters by member only; the champion search was removed.
+  expect(other).toBeTruthy();
+  await expect(
+    page.getByRole("combobox", { name: "챔피언", exact: true }),
+  ).toHaveCount(0);
   const bad = await request.get("/api/no-such-route");
   expect(bad.status()).toBe(404);
   expect(bad.headers()["content-type"]).toContain("application/json");
@@ -165,8 +166,14 @@ test("mobileReadableTablesAndNavigation", async ({ page }) => {
     path: "docs/validation/assets/2026-10-28-ux-ease-mobile.png",
     fullPage: true,
   });
-  await page.getByRole("link", { name: "팀 추천", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "균형 있는 팀 추천" }),
+    page.getByRole("link", { name: "팀 추천", exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "참가자", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "참가자", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "팀 추천 받기" }),
   ).toBeVisible();
 });

@@ -65,7 +65,23 @@ function RankLookups({
     </section>
   );
 }
-export function Recommendation() {
+/** Main and sub position, then the positions team recommendation may assign. */
+function MemberRoles({ member: m }: { member: PublicMember }) {
+  return (
+    <>
+      <p>
+        {m.primaryRole ? roleName[m.primaryRole] : "포지션 미지정"}
+        {m.secondaryRole ? " · " + roleName[m.secondaryRole] : ""}
+        {m.rolesFromHistory && <span className="badge">기록 기준</span>}
+      </p>
+      {m.active && m.allowedRoles.length > 0 && (
+        <small>가능 {m.allowedRoles.map((r) => roleName[r]).join(" · ")}</small>
+      )}
+    </>
+  );
+}
+/** The members page: each card opens the profile, and the box picks the member for a team. */
+export function MemberBoard() {
   const members = useRemote<PublicMember[]>("/api/members");
   const [selected, setSelected] = useState<string[]>([]);
   const [result, setResult] = useState<Result>();
@@ -89,67 +105,74 @@ export function Recommendation() {
   }
   return (
     <>
-      <Heading eyebrow="TEAM BUILDER" title="균형 있는 팀 추천">
-        <span className="selection-count">
+      <Heading eyebrow="OUR PLAYERS" title="참가자">
+        <span className="selection-count" aria-live="polite">
           {selected.length}
           <small> / 10명 선택</small>
         </span>
       </Heading>
       <p className="lead">
+        이름을 누르면 참가자 기록을 볼 수 있습니다. 오른쪽 상자로 10명을 고르면
         가능한 포지션을 지키며 실력 균형을 먼저, 주·부 포지션을 그다음으로
-        고려합니다.
+        고려해 팀을 추천합니다.
       </p>
       {members.loading ? (
         <Loading />
       ) : members.error ? (
         <ErrorBox error={members.error} retry={members.reload} />
+      ) : !members.data?.length ? (
+        <Empty />
       ) : (
-        <div className="selection-grid">
-          {members.data
-            ?.filter((m) => m.active)
-            .map((m) => (
-              <label
-                className={
-                  "selection-card " +
-                  (selected.includes(m.id) ? "selected" : "")
-                }
+        <div className="member-grid">
+          {members.data.map((m) => {
+            const picked = selected.includes(m.id);
+            return (
+              <div
+                className={"member-card" + (picked ? " selected" : "")}
                 key={m.id}
               >
-                <input
-                  type="checkbox"
-                  checked={selected.includes(m.id)}
-                  disabled={
-                    busy || (selected.length === 10 && !selected.includes(m.id))
-                  }
-                  onChange={(e) => {
-                    setSelected(
-                      e.target.checked
-                        ? [...selected, m.id]
-                        : selected.filter((id) => id !== m.id),
-                    );
-                    setResult(undefined);
-                  }}
-                />
                 <MemberAvatar member={m} />
-                <span>
-                  <strong>{m.displayName}</strong>
-                  <small>
-                    {m.allowedRoles.length
-                      ? m.allowedRoles.map((r) => roleName[r]).join(" · ")
-                      : "가능한 포지션 미지정"}
-                  </small>
-                </span>
-              </label>
-            ))}
+                <div>
+                  <h2>
+                    <a className="member-link" href={"/members/" + m.id}>
+                      {m.displayName}
+                    </a>
+                  </h2>
+                  <MemberRoles member={m} />
+                </div>
+                {m.active ? (
+                  <label className="member-pick">
+                    <input
+                      type="checkbox"
+                      aria-label={`${m.displayName} 팀 추천에 선택`}
+                      checked={picked}
+                      disabled={busy || (selected.length === 10 && !picked)}
+                      onChange={(e) => {
+                        setSelected(
+                          e.target.checked
+                            ? [...selected, m.id]
+                            : selected.filter((id) => id !== m.id),
+                        );
+                        setResult(undefined);
+                      }}
+                    />
+                    선택
+                  </label>
+                ) : (
+                  <span className="badge">팀 추천 제외</span>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
-      <div className="action-row">
+      <div className="action-row team-actions">
         <button disabled={selected.length !== 10 || busy} onClick={recommend}>
           {busy ? "팀을 계산하는 중…" : "팀 추천 받기"}
         </button>
         <button
           className="secondary"
-          disabled={busy}
+          disabled={busy || !selected.length}
           onClick={() => {
             setSelected([]);
             setResult(undefined);
@@ -158,7 +181,7 @@ export function Recommendation() {
           선택 초기화
         </button>
       </div>
-      {error !== undefined && <ErrorBox error={error} retry={recommend} />}{" "}
+      {error !== undefined && <ErrorBox error={error} retry={recommend} />}
       {result && (
         <section aria-live="polite">
           <h2 className="section-title">

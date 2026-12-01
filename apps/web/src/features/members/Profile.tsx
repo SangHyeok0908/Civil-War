@@ -1,9 +1,5 @@
 import { useRemote } from "../../api";
-import type {
-  Profile as ProfileData,
-  PublicMember,
-  RecordStats,
-} from "../../types";
+import type { Profile as ProfileData, RecordStats } from "../../types";
 import {
   Heading,
   Loading,
@@ -18,36 +14,9 @@ import {
 import { MatchList } from "../matches/List";
 import { ChampionItemIcon } from "../../components/ChampionItemIcon";
 import { MemberAvatar } from "../../components/MemberAvatar";
+import { MemberBoard } from "../teams/Recommendation";
 export function Members() {
-  const r = useRemote<PublicMember[]>("/api/members");
-  return (
-    <>
-      <Heading eyebrow="OUR PLAYERS" title="참가자" />
-      {r.loading ? (
-        <Loading />
-      ) : r.error ? (
-        <ErrorBox error={r.error} retry={r.reload} />
-      ) : !r.data?.length ? (
-        <Empty />
-      ) : (
-        <div className="member-grid">
-          {r.data.map((m) => (
-            <a className="member-card" key={m.id} href={"/members/" + m.id}>
-              <MemberAvatar member={m} />
-              <div>
-                <h2>{m.displayName}</h2>
-                <p>
-                  {m.primaryRole ? roleName[m.primaryRole] : "포지션 미지정"}
-                  {m.secondaryRole ? " · " + roleName[m.secondaryRole] : ""}
-                </p>
-              </div>
-              {!m.active && <span className="badge">팀 추천 제외</span>}
-            </a>
-          ))}
-        </div>
-      )}
-    </>
-  );
+  return <MemberBoard />;
 }
 export function Profile({ id }: { id: string }) {
   const r = useRemote<ProfileData>("/api/members/" + id + "/stats");
@@ -63,8 +32,11 @@ export function Profile({ id }: { id: string }) {
   const { member: m, stats: s } = r.data!;
   return (
     <>
-      <Heading eyebrow="PLAYER PROFILE" title={m.displayName}>
-        <MemberAvatar member={m} />
+      <Heading
+        eyebrow="PLAYER PROFILE"
+        title={m.displayName}
+        leading={<MemberAvatar member={m} />}
+      >
         <Status status={s.status} />
       </Heading>
       <div className="stat-grid">

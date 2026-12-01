@@ -7,7 +7,7 @@ test.beforeAll(() => {
   );
 });
 
-test("history keeps member and champion filters and a quiet footer", async ({
+test("history keeps only the member filter and a quiet footer", async ({
   page,
 }) => {
   await page.goto("/matches");
@@ -16,7 +16,8 @@ test("history keeps member and champion filters and a quiet footer", async ({
   ).toBeVisible();
   await expect(
     page.getByRole("combobox", { name: "챔피언", exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
+  await expect(page.getByText("그 챔피언으로 플레이한")).toHaveCount(0);
   await expect(
     page.getByRole("combobox", { name: "포지션", exact: true }),
   ).toHaveCount(0);
@@ -30,7 +31,7 @@ test("history keeps member and champion filters and a quiet footer", async ({
   await expect(page.locator(".match-card .member-avatar")).toHaveCount(0);
 });
 
-test("cached Riot portraits appear in members admin and team choices", async ({
+test("cached Riot portraits appear in members admin and team results", async ({
   page,
   request,
 }) => {
@@ -56,8 +57,7 @@ test("cached Riot portraits appear in members admin and team choices", async ({
     "src",
     /\/profileicon\/29\.png$/,
   );
-  await page.goto("/teams");
-  await expect(page.locator(".selection-card .member-avatar img")).toHaveCount(
+  await expect(page.locator(".member-pick input")).toHaveCount(
     members.filter((m: any) => m.active).length,
   );
   for (let i = 0; i < 10; i++) await page.getByRole("checkbox").nth(i).check();
@@ -75,7 +75,7 @@ test("portrait host failure falls back without blocking selection", async ({
   await page.route("**/img/profileicon/*.png", (route) =>
     route.fulfill({ status: 404, body: "" }),
   );
-  await page.goto("/teams");
+  await page.goto("/members");
   await expect(page.locator(".member-avatar").first()).toContainText(/\S/);
   await expect(page.locator(".member-avatar img").first()).toHaveCount(0);
   await page.getByRole("checkbox").first().check();
@@ -102,7 +102,7 @@ test("public member list marks only members excluded from team selection", async
 }) => {
   await page.goto("/members");
   await expect(page.locator(".member-card").first()).toBeVisible();
-  await expect(page.locator(".member-card .badge")).toHaveCount(0);
+  await expect(page.locator(".member-card > .badge")).toHaveCount(0);
   await page.route("**/api/members", async (route) => {
     const response = await route.fetch();
     const members = await response.json();
@@ -110,10 +110,14 @@ test("public member list marks only members excluded from team selection", async
     await route.fulfill({ response, json: members });
   });
   await page.reload();
-  await expect(page.locator(".member-card .badge")).toHaveCount(1);
+  await expect(page.locator(".member-card > .badge")).toHaveCount(1);
   await expect(
-    page.locator(".member-card").first().locator(".badge"),
+    page.locator(".member-card").first().locator("> .badge"),
   ).toHaveText("팀 추천 제외");
+  // An excluded member cannot be picked for a team.
+  await expect(
+    page.locator(".member-card").first().getByRole("checkbox"),
+  ).toHaveCount(0);
 });
 
 test("long Riot IDs remain readable beside admin controls on a small screen", async ({

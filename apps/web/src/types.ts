@@ -8,8 +8,13 @@ export interface PublicMember {
   secondaryRole: Role | null;
   allowedRoles: Role[];
   profileIconId?: number | null;
+  /** Public only: some positions above come from the match history. */
+  rolesFromHistory?: boolean;
 }
 export interface AdminMember extends PublicMember {
+  /** Most played positions once the member has three registered games. */
+  historyPrimaryRole: Role | null;
+  historySecondaryRole: Role | null;
   puuid: string | null;
   riotId: string;
   seedSkill: number;
