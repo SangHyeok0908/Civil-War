@@ -316,21 +316,6 @@ footer {
 .panel-heading h3 small {
   margin-top: 5px;
 }
-.filters {
-  display: flex;
-  gap: 14px;
-  padding: 18px 20px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface);
-}
-.filters label {
-  flex: 1;
-  min-width: 100px;
-}
-.filters input {
-  max-width: 200px;
-}
 .match-list {
   display: flex;
   flex-direction: column;
@@ -392,7 +377,9 @@ footer {
   overflow: hidden;
   white-space: nowrap;
   font-size: 10px;
-  margin-top: 4px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 5px;
 }
 .asset {
   display: inline-flex;
@@ -944,15 +931,6 @@ tbody tr:hover {
   .page-heading > .subtle {
     display: none;
   }
-  .filters {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 15px;
-    gap: 12px;
-  }
-  .filters input {
-    max-width: none;
-  }
   .match-card {
     flex-wrap: wrap;
     padding: 17px;
@@ -1149,7 +1127,6 @@ textarea {
   letter-spacing: 0.8px;
 }
 .panel,
-.filters,
 .match-card,
 .member-card,
 .stat-grid {
@@ -1159,16 +1136,8 @@ textarea {
 .panel-heading {
   padding: 22px;
 }
-.filters {
-  padding: 22px;
-  gap: 18px;
-}
-.filters label,
 .form-grid label {
   min-width: 0;
-}
-.filters input {
-  max-width: none;
 }
 .match-card {
   display: grid;
@@ -1218,8 +1187,8 @@ textarea {
   max-width: none;
   white-space: normal;
   overflow-wrap: anywhere;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
 }
 .preview-team .icon {
   width: 38px;
@@ -1681,4 +1650,121 @@ p.notice {
     padding: 7px 10px;
     font-size: 12px;
   }
+}
+
+/* The member search sits on the page background so it does not read as a match card. */
+.match-toolbar {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+}
+.member-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+}
+.search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.search-field svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--secondary-text);
+  pointer-events: none;
+}
+.search-field input {
+  padding-left: 42px;
+  background: var(--surface);
+  border-color: var(--border);
+}
+.member-search [role="listbox"] {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 296px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  box-shadow: 0 12px 28px rgb(16 24 40 / 12%);
+}
+.member-search [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.member-search [role="option"][aria-selected="true"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.member-search .no-match {
+  padding: 12px 10px;
+  color: var(--secondary-text);
+  font-size: 13px;
+}
+.member-search .member-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 5px 5px 8px;
+  border-radius: var(--control-radius);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 14px;
+}
+.member-chip strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip-clear {
+  min-height: 32px;
+  width: 32px;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--primary);
+  font-size: 18px;
+  line-height: 1;
+}
+.chip-clear:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.member-search > .subtle {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.preview-team > a.selected .icon {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.preview-team > a.selected small {
+  color: var(--primary);
+  font-weight: 700;
 }
