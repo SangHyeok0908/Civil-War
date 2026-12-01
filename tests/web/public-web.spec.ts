@@ -53,10 +53,35 @@ test("tenPlayerComparison and missingAssetFallback", async ({ page }) => {
   );
   await expect(page.locator(".meta-bar")).toContainText(/패치 \d+\.\d+$/m);
   await expect(page.getByText(/KR:\d+/)).toHaveCount(0);
-  await page.getByTestId("player-row").first().locator("summary").click();
-  await expect(
-    page.getByTestId("player-row").first().getByText("사망 보정"),
-  ).toBeVisible();
+  // Every record number carries a bar, and the best value of the match is marked.
+  await expect(page.locator(".records .stat-bar")).toHaveCount(60);
+  await expect(page.locator(".records .stat-championDamage .top")).toHaveCount(
+    1,
+  );
+  // Opening a score shows each item as a bar with its weight under that player.
+  const firstRow = page.getByTestId("player-row").first();
+  const toggle = firstRow.getByRole("button", { name: /항목 보기/ });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  const items = page.getByRole("group", { name: /활약 점수 항목/ });
+  await expect(items).toHaveCount(1);
+  await expect(items.locator("dt")).toHaveCount(7);
+  await expect(items.locator(".track")).toHaveCount(7);
+  await expect(items.getByText("사망 보정")).toBeVisible();
+  await expect(items.getByText(/가중치 \d+(\.\d+)?%/).first()).toBeVisible();
+  await expect(items).toContainText("평균 수준인 50");
+  // The weighted items add up to the score shown on the button.
+  const shown = Number(await firstRow.locator(".score").innerText());
+  const parts = await items.locator("dd small").allInnerTexts();
+  const sum = parts.reduce((a, t) => a + Number(t.replace(/[^\d.]/g, "")), 0);
+  expect(Math.abs(sum - shown)).toBeLessThan(0.05);
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-match-detail-charts.png",
+    fullPage: true,
+  });
+  await firstRow.getByRole("button", { name: /항목 접기/ }).click();
+  await expect(items).toHaveCount(0);
+  await toggle.click();
   await page.screenshot({
     path: "docs/validation/assets/2026-10-28-ux-ease-match-desktop.png",
     fullPage: true,
@@ -206,6 +231,20 @@ test("mobileReadableTablesAndNavigation", async ({ page }) => {
     .first()
     .evaluate((e) => (e.scrollLeft = e.scrollWidth));
   await expect(page.locator(".player-name").first()).toBeInViewport();
+  // The opened score items keep the phone's width instead of the wide table's.
+  await page
+    .locator(".table-scroll")
+    .first()
+    .evaluate((e) => (e.scrollLeft = 0));
+  await page.locator(".score-toggle").first().click();
+  const panel = page.getByRole("group", { name: /활약 점수 항목/ });
+  await panel.locator(".track").last().scrollIntoViewIfNeeded();
+  await expect(panel.locator(".track").last()).toBeInViewport({ ratio: 1 });
+  await expect(panel.locator("dd small").last()).toBeInViewport({ ratio: 1 });
+  expect((await panel.boundingBox())!.width).toBeLessThanOrEqual(390);
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-match-detail-charts-mobile.png",
+  });
   await page.screenshot({
     path: "docs/validation/assets/2026-10-28-ux-ease-mobile.png",
     fullPage: true,
