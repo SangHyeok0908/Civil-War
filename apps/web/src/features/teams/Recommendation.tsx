@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, useRemote } from "../../api";
 import { MemberAvatar } from "../../components/MemberAvatar";
+import { MemberCard, MemberCardLegend } from "../../components/MemberCard";
 import type {
   PublicMember,
   RankLookup,
@@ -65,20 +66,13 @@ function RankLookups({
     </section>
   );
 }
-/** Main and sub position, then the positions team recommendation may assign. */
-function MemberRoles({ member: m }: { member: PublicMember }) {
-  return (
-    <>
-      <p>
-        {m.primaryRole ? roleName[m.primaryRole] : "포지션 미지정"}
-        {m.secondaryRole ? " · " + roleName[m.secondaryRole] : ""}
-        {m.rolesFromHistory && <span className="badge">기록 기준</span>}
-      </p>
-      {m.active && m.allowedRoles.length > 0 && (
-        <small>가능 {m.allowedRoles.map((r) => roleName[r]).join(" · ")}</small>
-      )}
-    </>
-  );
+/** "주", "부" or "그 외": how the recommended seat matches the member's positions. */
+function seatFit(member: PublicMember | undefined, role: string) {
+  if (member?.primaryRole === role)
+    return { label: "주", className: "primary" };
+  if (member?.secondaryRole === role)
+    return { label: "부", className: "secondary" };
+  return { label: "그 외", className: "other" };
 }
 /** The members page: each card opens the profile, and the box picks the member for a team. */
 export function MemberBoard() {
@@ -111,11 +105,15 @@ export function MemberBoard() {
           <small> / 10명 선택</small>
         </span>
       </Heading>
-      <p className="lead">
-        이름을 누르면 참가자 기록을 볼 수 있습니다. 오른쪽 상자로 10명을 고르면
-        가능한 포지션을 지키며 실력 균형을 먼저, 주·부 포지션을 그다음으로
-        고려해 팀을 추천합니다.
-      </p>
+      <ul className="lead lead-list">
+        <li>이름을 누르면 참가자 기록을 볼 수 있습니다.</li>
+        <li>
+          오른쪽 상자로 10명을 고르면 두 팀의 실력이 비슷하도록 팀을 추천합니다.
+          실력 차이가 크지 않은 조합 가운데 주·부 포지션을 맡는 사람이 많은
+          조합을 먼저 보여 줍니다.
+        </li>
+      </ul>
+      <MemberCardLegend />
       {members.loading ? (
         <Loading />
       ) : members.error ? (
@@ -127,41 +125,42 @@ export function MemberBoard() {
           {members.data.map((m) => {
             const picked = selected.includes(m.id);
             return (
-              <div
-                className={"member-card" + (picked ? " selected" : "")}
+              <MemberCard
                 key={m.id}
-              >
-                <MemberAvatar member={m} />
-                <div>
-                  <h2>
-                    <a className="member-link" href={"/members/" + m.id}>
-                      {m.displayName}
-                    </a>
-                  </h2>
-                  <MemberRoles member={m} />
-                </div>
-                {m.active ? (
-                  <label className="member-pick">
-                    <input
-                      type="checkbox"
-                      aria-label={`${m.displayName} 팀 추천에 선택`}
-                      checked={picked}
-                      disabled={busy || (selected.length === 10 && !picked)}
-                      onChange={(e) => {
-                        setSelected(
-                          e.target.checked
-                            ? [...selected, m.id]
-                            : selected.filter((id) => id !== m.id),
-                        );
-                        setResult(undefined);
-                      }}
-                    />
-                    선택
-                  </label>
-                ) : (
-                  <span className="badge">팀 추천 제외</span>
-                )}
-              </div>
+                member={m}
+                className={picked ? "selected" : ""}
+                name={
+                  <a className="member-link" href={"/members/" + m.id}>
+                    {m.displayName}
+                  </a>
+                }
+                rank={{
+                  tier: m.rankTier,
+                  division: m.rankDivision,
+                  unranked: m.unranked,
+                }}
+                action={
+                  m.active && (
+                    <label className="member-pick">
+                      <input
+                        type="checkbox"
+                        aria-label={`${m.displayName} 팀 추천에 선택`}
+                        checked={picked}
+                        disabled={busy || (selected.length === 10 && !picked)}
+                        onChange={(e) => {
+                          setSelected(
+                            e.target.checked
+                              ? [...selected, m.id]
+                              : selected.filter((id) => id !== m.id),
+                          );
+                          setResult(undefined);
+                        }}
+                      />
+                      선택
+                    </label>
+                  )
+                }
+              />
             );
           })}
         </div>
@@ -202,22 +201,31 @@ export function MemberBoard() {
                   {[c.teamA, c.teamB].map((team, t) => (
                     <div key={t}>
                       <h4>{t === 0 ? "A팀" : "B팀"}</h4>
-                      {team.map((s) => (
-                        <div className="team-seat" key={s.memberId}>
-                          <span className="role">{roleName[s.role]}</span>
-                          <MemberAvatar
-                            member={members.data?.find(
-                              (m) => m.id === s.memberId,
-                            )}
-                          />
-                          <a href={"/members/" + s.memberId}>
-                            {
-                              members.data?.find((m) => m.id === s.memberId)
-                                ?.displayName
-                            }
-                          </a>
-                        </div>
-                      ))}
+                      {team.map((s) => {
+                        const member = members.data?.find(
+                          (m) => m.id === s.memberId,
+                        );
+                        const fit = seatFit(member, s.role);
+                        return (
+                          <div className="team-seat" key={s.memberId}>
+                            <span className="role">{roleName[s.role]}</span>
+                            <MemberAvatar member={member} />
+                            <a href={"/members/" + s.memberId}>
+                              {member?.displayName}
+                            </a>
+                            <span
+                              className={"seat-fit " + fit.className}
+                              title={
+                                fit.label === "그 외"
+                                  ? "주·부 포지션이 아닌 자리"
+                                  : `${fit.label} 포지션`
+                              }
+                            >
+                              {fit.label}
+                            </span>
+                          </div>
+                        );
+                      })}
                     </div>
                   ))}
                 </div>
@@ -227,9 +235,9 @@ export function MemberBoard() {
           <p className="caption">
             팀 합 차이는 두 팀의 포지션별 실력 점수를 각각 더한 값의 차이입니다.
             한 사람의 실력은 0~100점이며, 차이가 0에 가까울수록 두 팀의 실력이
-            비슷합니다. 서로 다른 선수 구성만 표시하고, 가장 균형 잡힌 구성보다
-            차이가 5 이내로 큰 구성까지 최대 3개를 제공합니다. 실제 경기
-            포지션은 등록 때 별도로 확인합니다.
+            비슷합니다. 가장 균형 잡힌 구성보다 차이가 5 이내로 큰 구성 가운데
+            주·부 포지션이 아닌 자리(그 외)가 적은 순서로 서로 다른 선수 구성을
+            최대 3개 제공합니다. 실제 경기 포지션은 등록 때 별도로 확인합니다.
           </p>
           <RankLookups lookups={result.rankLookups} members={members.data} />
         </section>

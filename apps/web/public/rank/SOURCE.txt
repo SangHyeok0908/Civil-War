@@ -1,0 +1,6 @@
+Ranked tier mini crests from the League of Legends client
+(plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests),
+downloaded from raw.communitydragon.org on 2026-12-01.
+
+League of Legends and its assets are trademarks or registered trademarks of
+Riot Games, Inc. This project is not endorsed by Riot Games.

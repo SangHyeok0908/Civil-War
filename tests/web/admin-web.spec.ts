@@ -33,7 +33,7 @@ test("member editor no longer offers role references", async ({
 }) => {
   const member = state().members[0];
   await login(page, request);
-  const panel = page.locator(".admin-members>.panel").filter({
+  const panel = page.locator(".admin-members > .member-card").filter({
     has: page.getByRole("heading", {
       name: member.displayName,
       exact: true,

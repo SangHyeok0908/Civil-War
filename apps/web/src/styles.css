@@ -1490,8 +1490,9 @@ p.notice {
   position: relative;
   padding: 20px 22px;
 }
+/* The tint already means "positions from history", so a pick shows as a ring. */
 .member-card.selected {
-  background: var(--primary-soft);
+  box-shadow: inset 0 0 0 2px var(--primary);
 }
 .member-link {
   color: var(--text);
@@ -2204,4 +2205,138 @@ p.notice {
   .breakdown dd {
     grid-template-columns: minmax(0, 1fr) 42px 56px;
   }
+}
+
+/* Shared member card on the members and admin pages: name and rank crest, then the positions. */
+.member-card {
+  display: block;
+  border: 1px solid transparent;
+}
+.member-card.from-history {
+  background: var(--primary-soft);
+  border-color: #d6e4fd;
+}
+.member-card-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.member-card-body {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.member-card .member-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.rank-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+.riot-name {
+  min-width: 0;
+}
+.riot-tag {
+  margin-left: 3px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.riot-display {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.member-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  font-size: 13px;
+}
+.member-roles > div {
+  display: flex;
+  gap: 6px;
+}
+.member-roles dt {
+  color: var(--muted);
+}
+.member-roles dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 650;
+}
+.member-card .member-note {
+  display: block;
+  margin: 0;
+  color: var(--amber);
+  font-size: 12px;
+}
+.member-card-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.member-card-action .badge {
+  margin-left: 0;
+}
+.member-card .editor {
+  padding: 18px 0 0;
+}
+.member-legend {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -10px 0 18px;
+  color: var(--secondary-text);
+  font-size: 13px;
+}
+.member-legend-swatch {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex: 0 0 auto;
+  border: 1px solid #d6e4fd;
+  border-radius: 5px;
+  background: var(--primary-soft);
+}
+.lead-list {
+  margin-top: 0;
+  padding-left: 20px;
+}
+.lead-list li + li {
+  margin-top: 4px;
+}
+.seat-fit {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.seat-fit.primary {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.seat-fit.secondary {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.seat-fit.other {
+  background: var(--amber-soft);
+  color: var(--amber);
 }

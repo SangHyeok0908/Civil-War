@@ -6,10 +6,14 @@ export interface PublicMember {
   active: boolean;
   primaryRole: Role | null;
   secondaryRole: Role | null;
-  allowedRoles: Role[];
   profileIconId?: number | null;
   /** Public only: some positions above come from the match history. */
   rolesFromHistory?: boolean;
+  /** The last stored solo rank; null before the first lookup or when unranked. */
+  rankTier?: string | null;
+  rankDivision?: string | null;
+  /** Public only: the last stored lookup found no solo rank. */
+  unranked?: boolean;
 }
 export interface AdminMember extends PublicMember {
   /** Most played positions once the member has three registered games. */
