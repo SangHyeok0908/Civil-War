@@ -65,17 +65,23 @@ export function Kda({
 export function Heading({
   eyebrow,
   title,
+  leading,
   children,
 }: {
   eyebrow: string;
   title: string;
+  /** Shown before the title, such as a member portrait. */
+  leading?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <div className="page-heading">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
+      <div className="page-title">
+        {leading}
+        <div>
+          <p className="eyebrow">{eyebrow}</p>
+          <h1>{title}</h1>
+        </div>
       </div>
       {children}
     </div>

@@ -88,6 +88,15 @@ export function MembersAdmin() {
                       {m.riotId} · {!m.puuid && "게임 계정 연결 확인 중 · "}{" "}
                       {m.allowedRoles.map((r) => roleName[r]).join(" / ") ||
                         "포지션 미지정"}
+                      {!m.primaryRole &&
+                        m.historyPrimaryRole &&
+                        ` · 기록 기준 ${[
+                          m.historyPrimaryRole,
+                          m.historySecondaryRole,
+                        ]
+                          .filter((r) => r)
+                          .map((r) => roleName[r!])
+                          .join(" · ")}`}
                     </small>
                     <small>{rankLabel(m)}</small>
                   </div>
@@ -146,6 +155,14 @@ function MemberEditor({
     });
   const sameRoles =
     !!form.primaryRole && form.primaryRole === form.secondaryRole;
+  // An empty choice follows the match history once the member has three games.
+  const automatic = (k: "primaryRole" | "secondaryRole") => {
+    const played =
+      k === "primaryRole"
+        ? member?.historyPrimaryRole
+        : member?.historySecondaryRole;
+    return played ? `기록 기준 자동 (${roleName[played]})` : "미지정";
+  };
   return (
     <div className="editor">
       <form
@@ -195,7 +212,7 @@ function MemberEditor({
                   prefer(k, (e.target.value || null) as Role | null)
                 }
               >
-                <option value="">미지정</option>
+                <option value="">{automatic(k)}</option>
                 {roles.map((r) => (
                   <option value={r} key={r}>
                     {roleName[r]}
@@ -208,6 +225,10 @@ function MemberEditor({
         <small id="riot-id-hint">
           Riot ID는 게임 이름과 태그를 #으로 이어서 입력합니다. 예:
           소환사이름#KR1
+        </small>
+        <small>
+          등록된 경기가 3경기 이상이면, 비워 둔 주·부 포지션은 가장 많이 맡은
+          포지션 순서로 자동 지정됩니다. 직접 고른 값이 항상 우선합니다.
         </small>
         {sameRoles && (
           <p className="notice amber" role="status">

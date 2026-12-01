@@ -5,7 +5,6 @@ import { MatchList } from "./features/matches/List";
 import { MatchDetail } from "./features/matches/Detail";
 import { Members, Profile } from "./features/members/Profile";
 import { Ranking } from "./features/rankings/Ranking";
-import { Recommendation } from "./features/teams/Recommendation";
 import { Admin } from "./features/admin/Admin";
 export function App() {
   const path = window.location.pathname;
@@ -16,9 +15,9 @@ export function App() {
     content = <MatchDetail matchKey={decodeURIComponent(path.slice(9))} />;
   else if (path.startsWith("/members/"))
     content = <Profile id={decodeURIComponent(path.slice(9))} />;
-  else if (path === "/members") content = <Members />;
+  // Team recommendation lives on the members page; the old address still opens it.
+  else if (path === "/members" || path === "/teams") content = <Members />;
   else if (path === "/rankings") content = <Ranking />;
-  else if (path === "/teams") content = <Recommendation />;
   else content = <MatchList />;
   return (
     <CatalogContext.Provider value={catalog.data}>
@@ -38,19 +37,41 @@ export function App() {
               ["/matches", "경기 기록"],
               ["/members", "참가자"],
               ["/rankings", "활약 랭킹"],
-              ["/teams", "팀 추천"],
             ].map(([url, label]) => (
               <a
                 key={url}
                 href={url}
-                aria-current={path.startsWith(url) ? "page" : undefined}
+                aria-current={
+                  path.startsWith(url) ||
+                  (url === "/members" && path === "/teams")
+                    ? "page"
+                    : undefined
+                }
               >
                 {label}
               </a>
             ))}
           </nav>
-          <a className="admin-link" href="/admin">
-            운영자
+          {/* A bare "운영자" read like a status label, so the link says what it does. */}
+          <a
+            className="admin-link"
+            href="/admin"
+            aria-current={path.startsWith("/admin") ? "page" : undefined}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            >
+              <rect x="3" y="7" width="10" height="7" rx="1.5" />
+              <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+            </svg>
+            {path.startsWith("/admin") ? "운영 관리" : "운영자 로그인"}
           </a>
         </div>
       </header>

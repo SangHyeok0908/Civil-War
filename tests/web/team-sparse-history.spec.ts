@@ -12,7 +12,7 @@ test("team recommendation includes a member with only one inhouse game", async (
   expect(stats.status()).toBe(200);
   expect((await stats.json()).stats.games).toBe(1);
 
-  await page.goto("/teams");
+  await page.goto("/members");
   await expect(page.getByRole("checkbox")).toHaveCount(11);
   for (const member of [...members.slice(0, 9), sparse]) {
     await page.getByRole("checkbox", { name: member.displayName }).check();

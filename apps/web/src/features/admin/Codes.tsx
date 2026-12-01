@@ -46,7 +46,9 @@ export function Codes({ sessionId }: { sessionId?: string }) {
   }
   return (
     <>
-      <h2>모임 코드와 연결 관리</h2>
+      <div className="section-heading">
+        <h2>모임 코드와 연결 관리</h2>
+      </div>
       <section className="panel editor form-stack">
         <h3>수집기 모임 코드</h3>
         <p>

@@ -427,6 +427,26 @@
             "null"
           ],
           "minimum": 0
+        },
+        "historyPrimaryRole": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Role"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "historySecondaryRole": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Role"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -444,7 +464,9 @@
         "rankStatus",
         "rankTier",
         "rankDivision",
-        "rankObservedAt"
+        "rankObservedAt",
+        "historyPrimaryRole",
+        "historySecondaryRole"
       ],
       "additionalProperties": false
     },
@@ -497,6 +519,9 @@
             "null"
           ],
           "minimum": 0
+        },
+        "rolesFromHistory": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -505,7 +530,8 @@
         "active",
         "primaryRole",
         "secondaryRole",
-        "allowedRoles"
+        "allowedRoles",
+        "rolesFromHistory"
       ],
       "additionalProperties": false
     },

@@ -199,7 +199,9 @@ export function Audit() {
   );
   return (
     <>
-      <h2>최근 변경 이력</h2>
+      <div className="section-heading">
+        <h2>최근 변경 이력</h2>
+      </div>
       <p className="caption">
         누가 언제 무엇을 바꾸었는지 최근 100건을 최신순으로 보여 줍니다.
       </p>
