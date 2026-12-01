@@ -4,8 +4,11 @@ import type { PublicMember } from "../types";
 
 export function MemberAvatar({
   member,
+  decorative = false,
 }: {
   member?: Pick<PublicMember, "displayName" | "profileIconId">;
+  /** Next to the visible name the picture adds nothing for a screen reader. */
+  decorative?: boolean;
 }) {
   const catalog = useContext(CatalogContext);
   const [failedSource, setFailedSource] = useState<string>();
@@ -16,7 +19,11 @@ export function MemberAvatar({
       ? `${catalog.baseUrl}profileicon/${id}.png`
       : undefined;
   return (
-    <span className="member-avatar" data-testid="member-avatar">
+    <span
+      className="member-avatar"
+      data-testid="member-avatar"
+      aria-hidden={decorative || undefined}
+    >
       {source && failedSource !== source ? (
         <img
           src={source}
@@ -24,7 +31,7 @@ export function MemberAvatar({
           height="48"
           loading="lazy"
           referrerPolicy="no-referrer"
-          alt={`${name} 프로필 사진`}
+          alt={decorative ? "" : `${name} 프로필 사진`}
           onError={() => setFailedSource(source)}
         />
       ) : (

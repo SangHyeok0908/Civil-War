@@ -1768,3 +1768,50 @@ p.notice {
   color: var(--primary);
   font-weight: 700;
 }
+
+/* A ranked member reads as a link: picture, name and an arrow fill the whole cell. */
+.rankings .player-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+  margin: -6px -8px;
+  padding: 6px 8px;
+  border-radius: var(--control-radius);
+  color: var(--text);
+}
+.rankings .player-link .member-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.rankings .player-link .player-name {
+  margin: 0;
+  font-size: 14px;
+}
+.rankings .player-link .go {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+.rankings tbody tr:hover .player-name,
+.rankings .player-link:focus-visible .player-name {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rankings tbody tr:hover .go,
+.rankings .player-link:focus-visible .go {
+  color: var(--primary);
+  transform: translateX(3px);
+}
+.rankings .player-link:focus-visible {
+  outline-offset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rankings .player-link .go {
+    transition: none;
+  }
+}

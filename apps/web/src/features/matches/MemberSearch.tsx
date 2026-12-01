@@ -37,7 +37,7 @@ export function MemberSearch({
     return (
       <div className="member-search">
         <span className="member-chip">
-          <MemberAvatar member={selected} />
+          <MemberAvatar member={selected} decorative />
           <strong>{selected.displayName}</strong>
           <button
             type="button"
@@ -132,7 +132,7 @@ export function MemberSearch({
                   node?.scrollIntoView({ block: "nearest" });
               }}
             >
-              <MemberAvatar member={member} />
+              <MemberAvatar member={member} decorative />
               {member.displayName}
             </li>
           ))}

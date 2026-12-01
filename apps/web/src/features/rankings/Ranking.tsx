@@ -1,5 +1,6 @@
 import { useRemote } from "../../api";
-import type { Rankings } from "../../types";
+import type { PublicMember, Rankings } from "../../types";
+import { MemberAvatar } from "../../components/MemberAvatar";
 import {
   Heading,
   Loading,
@@ -12,6 +13,10 @@ import {
 } from "../../components/Common";
 export function Ranking() {
   const r = useRemote<Rankings>("/api/rankings");
+  // The ranking response carries no profile picture, so it is looked up by member.
+  const members = useRemote<PublicMember[]>("/api/members");
+  const picture = (memberId: string, displayName: string) =>
+    members.data?.find((m) => m.id === memberId) || { displayName };
   return (
     <>
       <Heading eyebrow="PERFORMANCE BOARD" title="활약 랭킹">
@@ -56,10 +61,17 @@ export function Ranking() {
                     </td>
                     <td>
                       <a
-                        className="player-name"
+                        className="player-link"
                         href={"/members/" + s.memberId}
                       >
-                        {displayName}
+                        <MemberAvatar
+                          member={picture(s.memberId, displayName)}
+                          decorative
+                        />
+                        <span className="player-name">{displayName}</span>
+                        <span className="go" aria-hidden="true">
+                          ›
+                        </span>
                       </a>
                     </td>
                     <td>{s.games}</td>

@@ -87,6 +87,19 @@ test("aggregateKdaFromTotals and provisionalVisible", async ({
     path: "docs/validation/assets/2026-10-28-ux-rankings.png",
     fullPage: true,
   });
+  // The member cell is one link with a picture and an arrow, so it reads as clickable.
+  const cell = page.locator(".rankings tbody tr").first().locator("a");
+  await expect(cell).toHaveClass("player-link");
+  await expect(cell.getByTestId("member-avatar")).toBeVisible();
+  await expect(cell.locator(".go")).toBeVisible();
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-web-ux-rankings.png",
+    fullPage: true,
+  });
+  const target = await cell.getAttribute("href");
+  expect(target).toMatch(/^\/members\//);
+  await cell.locator(".go").click();
+  await page.waitForURL("**" + target);
 });
 test("anonymousTeamChoices and keyboard selection", async ({ page }) => {
   await page.goto("/members");
