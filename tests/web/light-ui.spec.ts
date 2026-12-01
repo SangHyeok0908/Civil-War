@@ -14,6 +14,7 @@ test("history keeps only the member filter and a quiet footer", async ({
   await expect(
     page.getByRole("combobox", { name: "참가자", exact: true }),
   ).toBeVisible();
+  await expect(page.locator(".filters")).toHaveCount(0);
   await expect(
     page.getByRole("combobox", { name: "챔피언", exact: true }),
   ).toHaveCount(0);

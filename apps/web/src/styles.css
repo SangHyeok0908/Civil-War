@@ -316,21 +316,6 @@ footer {
 .panel-heading h3 small {
   margin-top: 5px;
 }
-.filters {
-  display: flex;
-  gap: 14px;
-  padding: 18px 20px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface);
-}
-.filters label {
-  flex: 1;
-  min-width: 100px;
-}
-.filters input {
-  max-width: 200px;
-}
 .match-list {
   display: flex;
   flex-direction: column;
@@ -392,7 +377,9 @@ footer {
   overflow: hidden;
   white-space: nowrap;
   font-size: 10px;
-  margin-top: 4px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 5px;
 }
 .asset {
   display: inline-flex;
@@ -856,13 +843,6 @@ tbody tr:hover {
 .credentials {
   margin-top: 28px;
 }
-.weights {
-  min-width: 800px;
-}
-.weights input {
-  width: 76px;
-  padding: 8px;
-}
 .skip-link {
   position: fixed;
   left: 20px;
@@ -943,15 +923,6 @@ tbody tr:hover {
   }
   .page-heading > .subtle {
     display: none;
-  }
-  .filters {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 15px;
-    gap: 12px;
-  }
-  .filters input {
-    max-width: none;
   }
   .match-card {
     flex-wrap: wrap;
@@ -1149,7 +1120,6 @@ textarea {
   letter-spacing: 0.8px;
 }
 .panel,
-.filters,
 .match-card,
 .member-card,
 .stat-grid {
@@ -1159,16 +1129,8 @@ textarea {
 .panel-heading {
   padding: 22px;
 }
-.filters {
-  padding: 22px;
-  gap: 18px;
-}
-.filters label,
 .form-grid label {
   min-width: 0;
-}
-.filters input {
-  max-width: none;
 }
 .match-card {
   display: grid;
@@ -1218,8 +1180,8 @@ textarea {
   max-width: none;
   white-space: normal;
   overflow-wrap: anywhere;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
 }
 .preview-team .icon {
   width: 38px;
@@ -1452,18 +1414,6 @@ textarea {
   padding-left: 18px;
   color: var(--secondary-text);
 }
-.weights tr.invalid td,
-.weights tr.invalid th {
-  background: var(--amber-soft);
-}
-.weights-total {
-  font-weight: 700;
-  white-space: nowrap;
-}
-.weights tr.invalid .weights-total,
-.weights tr.invalid .weights-total small {
-  color: var(--amber);
-}
 .rule-note summary .badge {
   margin-left: 8px;
 }
@@ -1680,5 +1630,392 @@ p.notice {
   .admin-link {
     padding: 7px 10px;
     font-size: 12px;
+  }
+}
+
+/* The member search sits on the page background so it does not read as a match card. */
+.match-toolbar {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  margin-bottom: 18px;
+}
+.member-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+}
+.search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.search-field svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--secondary-text);
+  pointer-events: none;
+}
+.search-field input {
+  padding-left: 42px;
+  background: var(--surface);
+  border-color: var(--border);
+}
+.member-search [role="listbox"] {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 296px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  box-shadow: 0 12px 28px rgb(16 24 40 / 12%);
+}
+.member-search [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.member-search [role="option"][aria-selected="true"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.member-search .no-match {
+  padding: 12px 10px;
+  color: var(--secondary-text);
+  font-size: 13px;
+}
+.member-search .member-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 5px 5px 8px;
+  border-radius: var(--control-radius);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 14px;
+}
+.member-chip strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip-clear {
+  min-height: 32px;
+  width: 32px;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--primary);
+  font-size: 18px;
+  line-height: 1;
+}
+.chip-clear:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.member-search > .subtle {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.preview-team > a.selected .icon {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.preview-team > a.selected small {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* A ranked member reads as a link: picture, name and an arrow fill the whole cell. */
+.rankings .player-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+  margin: -6px -8px;
+  padding: 6px 8px;
+  border-radius: var(--control-radius);
+  color: var(--text);
+}
+.rankings .player-link .member-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.rankings .player-link .player-name {
+  margin: 0;
+  font-size: 14px;
+}
+.rankings .player-link .go {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+.rankings tbody tr:hover .player-name,
+.rankings .player-link:focus-visible .player-name {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rankings tbody tr:hover .go,
+.rankings .player-link:focus-visible .go {
+  color: var(--primary);
+  transform: translateX(3px);
+}
+.rankings .player-link:focus-visible {
+  outline-offset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rankings .player-link .go {
+    transition: none;
+  }
+}
+
+/* Scoring weights: one card per position with a share bar and a slider per metric. */
+.weight-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}
+.weight-card {
+  --metric-damage: #d1495b;
+  --metric-growth: #e3a008;
+  --metric-combat: #7c4dbd;
+  --metric-vision: #0e9f8e;
+  --metric-objective: #2563eb;
+  --metric-deaths: #64748b;
+  --metric-win: #c2569b;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+.weight-card.invalid {
+  border-color: #ecd9af;
+  background: var(--amber-soft);
+}
+.weight-card header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.weight-card h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.weight-total {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--success);
+}
+.weight-card.invalid .weight-total {
+  color: var(--amber);
+}
+.weight-bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--input);
+}
+.weight-bar span {
+  flex-basis: 0;
+  min-width: 0;
+  transition: flex-grow 0.15s;
+}
+.weight-bar .rest {
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 4px,
+    rgb(139 89 0 / 25%) 4px 8px
+  );
+}
+.metric-damage {
+  background: var(--metric-damage);
+}
+.metric-growth {
+  background: var(--metric-growth);
+}
+.metric-combat {
+  background: var(--metric-combat);
+}
+.metric-vision {
+  background: var(--metric-vision);
+}
+.metric-objective {
+  background: var(--metric-objective);
+}
+.metric-deaths {
+  background: var(--metric-deaths);
+}
+.metric-win {
+  background: var(--metric-win);
+}
+.weight-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.weight-rows li {
+  display: grid;
+  grid-template-columns: 104px 32px minmax(0, 1fr) 32px 44px;
+  align-items: center;
+  gap: 8px;
+}
+.weight-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.weight-name i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.weight-name small {
+  flex-basis: 100%;
+  padding-left: 17px;
+  font-size: 11px;
+}
+.weight-rows input[type="range"] {
+  min-height: 32px;
+  padding: 0;
+  background: transparent;
+  accent-color: var(--primary);
+}
+.weight-rows .step {
+  min-height: 32px;
+  width: 32px;
+  padding: 0;
+  font-size: 17px;
+  line-height: 1;
+}
+.weight-rows output {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.weight-card.invalid .weight-rows li {
+  grid-template-columns: 104px 32px minmax(0, 1fr) 32px 44px 58px;
+}
+.weight-rows .fill {
+  min-height: 30px;
+  padding: 4px 0;
+  font-size: 12px;
+  background: var(--surface);
+}
+.confirm-dialog {
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 26px;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgb(16 24 40 / 28%);
+}
+.confirm-dialog::backdrop {
+  background: rgb(16 24 40 / 45%);
+}
+.confirm-dialog h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+.confirm-dialog p {
+  margin: 0 0 16px;
+  color: var(--secondary-text);
+}
+.confirm-dialog dl {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border-radius: var(--control-radius);
+  background: var(--input);
+}
+.confirm-dialog dt {
+  font-size: 12px;
+  color: var(--secondary-text);
+}
+.confirm-dialog dd {
+  margin: 2px 0 10px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.confirm-dialog dd:last-child {
+  margin-bottom: 0;
+}
+.confirm-dialog ul {
+  max-height: 180px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.confirm-dialog li span {
+  color: var(--secondary-text);
+  font-weight: 400;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .weight-rows li {
+    grid-template-columns: 78px 30px minmax(0, 1fr) 30px 38px;
+    gap: 6px;
+  }
+  .weight-rows .step {
+    width: 30px;
+  }
+  .weight-card.invalid .weight-rows li {
+    grid-template-columns: 78px 30px minmax(0, 1fr) 30px 38px;
+  }
+  .weight-rows .fill {
+    grid-column: 3 / -1;
+    justify-self: end;
+    padding: 4px 12px;
+    margin-bottom: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .weight-bar span {
+    transition: none;
   }
 }

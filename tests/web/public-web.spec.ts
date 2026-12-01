@@ -87,6 +87,19 @@ test("aggregateKdaFromTotals and provisionalVisible", async ({
     path: "docs/validation/assets/2026-10-28-ux-rankings.png",
     fullPage: true,
   });
+  // The member cell is one link with a picture and an arrow, so it reads as clickable.
+  const cell = page.locator(".rankings tbody tr").first().locator("a");
+  await expect(cell).toHaveClass("player-link");
+  await expect(cell.getByTestId("member-avatar")).toBeVisible();
+  await expect(cell.locator(".go")).toBeVisible();
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-web-ux-rankings.png",
+    fullPage: true,
+  });
+  const target = await cell.getAttribute("href");
+  expect(target).toMatch(/^\/members\//);
+  await cell.locator(".go").click();
+  await page.waitForURL("**" + target);
 });
 test("anonymousTeamChoices and keyboard selection", async ({ page }) => {
   await page.goto("/members");
@@ -122,9 +135,40 @@ test("paginationAndSameParticipantFilters", async ({ page, request }) => {
   expect(
     await page.locator(".match-link").first().getAttribute("href"),
   ).not.toEqual(first);
-  await page
-    .getByRole("combobox", { name: "참가자", exact: true })
-    .selectOption(state().members[10].id);
+  // The member filter is a name search, not a card that looks like a match.
+  const search = page.getByRole("combobox", { name: "참가자", exact: true });
+  const wanted = (await (await request.get("/api/members")).json()).find(
+    (m: any) => m.id === state().members[10].id,
+  );
+  await page.getByRole("button", { name: "이전 페이지" }).click();
+  await expect(page.locator(".match-card")).toHaveCount(10);
+  await search.fill("없는이름");
+  await expect(page.getByText("일치하는 참가자가 없습니다")).toBeVisible();
+  await search.press("Enter");
+  await expect(page.locator(".match-card")).toHaveCount(10);
+  await search.fill(wanted.displayName.slice(0, 2));
+  await page.getByRole("option", { name: wanted.displayName }).click();
+  await expect(page.locator(".match-card")).toHaveCount(1);
+  await expect(page.locator(".preview-team a.selected")).toHaveCount(1);
+  await expect(page.locator(".preview-team a.selected")).toContainText(
+    wanted.displayName,
+  );
+  await expect(page.getByText("참가 경기만 표시 중")).toBeVisible();
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-web-ux-matches-selected.png",
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: "참가자 조건 해제" }).click();
+  await expect(page.locator(".match-card")).toHaveCount(10);
+  await expect(search).toBeFocused();
+  // Arrow keys and Enter choose a member without the mouse.
+  await search.fill(wanted.displayName);
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-web-ux-matches-search.png",
+  });
+  await search.press("ArrowDown");
+  await search.press("ArrowUp");
+  await search.press("Enter");
   await expect(page.locator(".match-card")).toHaveCount(1);
   const selected = await (
     await request.get("/api/matches?memberId=" + state().members[10].id)
@@ -165,6 +209,19 @@ test("mobileReadableTablesAndNavigation", async ({ page }) => {
   await page.screenshot({
     path: "docs/validation/assets/2026-10-28-ux-ease-mobile.png",
     fullPage: true,
+  });
+  // The larger member names and the search still fit a phone without sideways scrolling.
+  await page.goto("/matches");
+  await expect(page.locator(".match-card")).toHaveCount(10);
+  await page.getByRole("combobox", { name: "참가자", exact: true }).click();
+  await expect(page.getByRole("option").first()).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-web-ux-matches-mobile.png",
   });
   await expect(
     page.getByRole("link", { name: "팀 추천", exact: true }),

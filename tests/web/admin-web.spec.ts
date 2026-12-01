@@ -164,23 +164,65 @@ test("weightsCreateNewVersion immutableFullRules and jobs", async ({
     0,
   );
   await page.getByLabel("새 버전 이름").fill("browser-v2");
-  await page.getByLabel("탑 피해량 가중치").fill("21");
+  // Weights are moved with sliders and buttons; there is no number box to type into.
+  await expect(page.locator("input[type=number]")).toHaveCount(0);
+  await expect(page.getByLabel("탑 피해량 가중치")).toHaveAttribute(
+    "type",
+    "range",
+  );
+  const versions = async () =>
+    (await (await admin(request, "/scoring-versions", undefined, "GET")).json())
+      .length;
+  const dialog = page.getByRole("dialog");
+  // Nothing but the name changed, so nothing is saved and no confirmation opens.
+  await save.click();
+  await expect(
+    page.getByText(
+      "최신 평가 기준과 동일합니다. 변경한 항목이 없어 저장하지 않았습니다.",
+    ),
+  ).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  expect(await versions()).toBe(before.length);
+  const topDamage = before.at(-1).weightsByRole.TOP.damage;
+  const topGrowth = before.at(-1).weightsByRole.TOP.growth;
+  for (let n = 0; n < 10; n++)
+    await page.getByRole("button", { name: "탑 피해량 0.1 늘리기" }).click();
   // One changed weight breaks the total, which blocks saving until it is 100 again.
-  await expect(page.getByText(/탑의 합계가 .+입니다/)).toBeVisible();
+  await expect(page.getByText(/탑의 합계가 101\.0입니다/)).toBeVisible();
+  await expect(page.getByText("합계 101.0 · 1.0 초과")).toBeVisible();
   await expect(save).toBeDisabled();
   await page.screenshot({
     path: "docs/validation/assets/2026-11-27-operator-ux-scoring.png",
     fullPage: true,
   });
-  await page.getByLabel("탑 성장 가중치").fill("24");
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-web-ux-scoring.png",
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: "탑 성장에 남은 값 반영" }).click();
   await expect(page.getByText(/탑의 합계가/)).toHaveCount(0);
   await expect(save).toBeEnabled();
-  await page
-    .getByRole("button", { name: "새 기준 저장 및 전체 재계산" })
-    .click();
+  // Saving asks once more and lists what changed before anything is recalculated.
+  await save.click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("모든 경기의 점수와 랭킹을 새 기준으로");
+  await expect(dialog).toContainText("browser-v2");
+  await expect(dialog).toContainText(
+    `탑 피해량 ${topDamage} → ${topDamage + 1}`,
+  );
+  await expect(dialog).toContainText(`탑 성장 ${topGrowth} → ${topGrowth - 1}`);
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-web-ux-scoring-confirm.png",
+  });
+  await dialog.getByRole("button", { name: "돌아가기" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await versions()).toBe(before.length);
+  await save.click();
+  await dialog.getByRole("button", { name: "재계산 시작" }).click();
   await expect(
     page.getByText("새 평가 기준을 저장했습니다. 전체 기록을 다시 계산합니다."),
   ).toBeVisible();
+  await expect(dialog).toHaveCount(0);
   const after = await (
     await admin(request, "/scoring-versions", undefined, "GET")
   ).json();
@@ -210,6 +252,34 @@ test("weightsCreateNewVersion immutableFullRules and jobs", async ({
   await history.locator("summary").click();
   await expect(history.locator("caption")).toHaveText("포지션별 가중치 (%)");
   await expect(history.locator("pre")).toHaveCount(0);
+  // A name that already exists closes the confirmation and keeps the adjusted weights.
+  await page.getByLabel("새 버전 이름").fill("browser-v2");
+  await page.getByRole("button", { name: "미드 시야 0.1 늘리기" }).click();
+  // On a phone the sliders and the balance button stay inside the card.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page
+    .getByRole("button", { name: "미드 시야 0.1 늘리기" })
+    .scrollIntoViewIfNeeded();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "docs/validation/assets/2026-12-01-web-ux-scoring-mobile.png",
+  });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.getByRole("button", { name: "미드 성장에 남은 값 반영" }).click();
+  await save.click();
+  await dialog.getByRole("button", { name: "재계산 시작" }).click();
+  await expect(
+    page.getByText("같은 이름의 버전이 이미 있습니다"),
+  ).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "미드 시야 0.1 줄이기" }),
+  ).toBeEnabled();
+  expect(await versions()).toBe(before.length + 1);
   await page.getByRole("link", { name: "점수 재계산", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "점수 재계산 현황", exact: true }),

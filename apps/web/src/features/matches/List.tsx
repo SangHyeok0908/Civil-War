@@ -11,6 +11,7 @@ import {
   shortPatch,
 } from "../../components/Common";
 import { ChampionItemIcon } from "../../components/ChampionItemIcon";
+import { MemberSearch } from "./MemberSearch";
 export function MatchList({
   memberId,
   embedded = false,
@@ -50,22 +51,14 @@ export function MatchList({
         </Heading>
       )}
       {!memberId && (
-        <form className="filters" onSubmit={(e) => e.preventDefault()}>
-          <label>
-            참가자
-            <select
-              value={filter.memberId}
-              onChange={(e) => change("memberId", e.target.value)}
-            >
-              <option value="">전체 참가자</option>
-              {members.data?.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.displayName}
-                </option>
-              ))}
-            </select>
-          </label>
-        </form>
+        <div className="match-toolbar">
+          <MemberSearch
+            members={members.data || []}
+            value={filter.memberId}
+            onChange={(id) => change("memberId", id)}
+            disabled={!members.data}
+          />
+        </div>
       )}
       {result.loading ? (
         <Loading />
@@ -111,6 +104,11 @@ export function MatchList({
                       .map((p) => (
                         <a
                           key={p.playerId}
+                          className={
+                            !memberId && p.memberId === filter.memberId
+                              ? "selected"
+                              : undefined
+                          }
                           href={
                             p.memberId ? "/members/" + p.memberId : undefined
                           }
