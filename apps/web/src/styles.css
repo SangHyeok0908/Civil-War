@@ -2238,7 +2238,10 @@ p.notice {
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+/* Above the card-wide profile link so its tier tooltip can show. */
 .rank-icon {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 20px;
   height: 20px;

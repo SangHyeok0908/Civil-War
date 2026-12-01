@@ -193,6 +193,15 @@ test("members and admin share one member card with a tint for history positions 
   await expect
     .poll(() => gold.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0);
+  // The card-wide profile link must not cover the crest, or its tooltip never shows.
+  expect(
+    await gold.evaluate((img) => {
+      const r = img.getBoundingClientRect();
+      return (
+        document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === img
+      );
+    }),
+  ).toBe(true);
   await expect(cards.nth(1).getByTestId("rank-icon")).toHaveAttribute(
     "alt",
     "솔로랭크 등급 없음",
