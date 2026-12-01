@@ -127,6 +127,9 @@
 - [docs/validation/2026-12-01-pretendard-font-report.md](validation/2026-12-01-pretendard-font-report.md) — 2026-12-01, 현재: [docs/status.md](status.md)
 - [docs/superpowers/decisions/2026-12-01-members-team-positions.md](superpowers/decisions/2026-12-01-members-team-positions.md) — 2026-12-01, 현재: [docs/spec.md](spec.md)
 - [docs/validation/2026-12-01-members-team-positions-report.md](validation/2026-12-01-members-team-positions-report.md) — 2026-12-01, 현재: [docs/status.md](status.md)
+- [docs/superpowers/decisions/2026-12-01-web-search-ranking-scoring-ux.md](superpowers/decisions/2026-12-01-web-search-ranking-scoring-ux.md) — 2026-12-01, 현재: [docs/spec.md](spec.md)
+- [docs/superpowers/plans/2026-12-01-web-search-ranking-scoring-ux.md](superpowers/plans/2026-12-01-web-search-ranking-scoring-ux.md) — 2026-12-01, 현재: [docs/spec.md](spec.md)
+- [docs/validation/2026-12-01-web-search-ranking-scoring-ux-report.md](validation/2026-12-01-web-search-ranking-scoring-ux-report.md) — 2026-12-01, 현재: [docs/status.md](status.md)
 
 ## 보존한 과거 기록 구간
 
