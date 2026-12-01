@@ -132,6 +132,9 @@
 - [docs/validation/2026-12-01-web-search-ranking-scoring-ux-report.md](validation/2026-12-01-web-search-ranking-scoring-ux-report.md) — 2026-12-01, 현재: [docs/status.md](status.md)
 - [docs/superpowers/decisions/2026-12-01-match-detail-charts.md](superpowers/decisions/2026-12-01-match-detail-charts.md) — 2026-12-01, 현재: [docs/spec.md](spec.md)
 - [docs/validation/2026-12-01-match-detail-charts-report.md](validation/2026-12-01-match-detail-charts-report.md) — 2026-12-01, 현재: [docs/status.md](status.md)
+- [docs/superpowers/decisions/2026-12-01-member-card-positions.md](superpowers/decisions/2026-12-01-member-card-positions.md) — 2026-12-01, 현재: [docs/spec.md](spec.md)
+- [docs/superpowers/plans/2026-12-01-member-card-positions.md](superpowers/plans/2026-12-01-member-card-positions.md) — 2026-12-01, 현재: [docs/spec.md](spec.md)
+- [docs/validation/2026-12-01-member-card-positions-report.md](validation/2026-12-01-member-card-positions-report.md) — 2026-12-01, 현재: [docs/status.md](status.md)
 
 ## 보존한 과거 기록 구간
 
