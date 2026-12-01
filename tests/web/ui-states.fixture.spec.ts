@@ -87,7 +87,7 @@ test("fixtureOnly matchRecalculationRefreshesWithoutNavigation", async ({
     page.getByText("계산 중 · 전적 수치는 확인할 수 있습니다."),
   ).toBeVisible();
   await expect(
-    page.getByTestId("player-row").first().locator("summary"),
+    page.getByTestId("player-row").first().locator(".score-toggle"),
   ).toBeVisible();
   expect(calls).toBeGreaterThan(1);
 });

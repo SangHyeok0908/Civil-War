@@ -532,19 +532,6 @@ tbody tr:hover {
 .nowrap {
   white-space: nowrap;
 }
-.breakdown {
-  min-width: 112px;
-  margin: 12px 0 0;
-}
-.breakdown > div {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  gap: 8px;
-}
-.breakdown dd {
-  margin: 0;
-}
 .rule-note {
   padding: 17px 20px;
   border: 1px solid var(--border);
@@ -2017,5 +2004,204 @@ p.notice {
 @media (prefers-reduced-motion: reduce) {
   .weight-bar span {
     transition: none;
+  }
+}
+
+/* Match records: every number carries a bar scaled to the largest value in the match. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Positioned so the hidden "best of the match" text stays inside the scrolling table. */
+.records .stat {
+  position: relative;
+  min-width: 92px;
+}
+.records .stat > span:first-child {
+  display: block;
+  font-size: 13px;
+}
+.records .stat .top {
+  font-weight: 700;
+  color: var(--text);
+}
+.stat-bar {
+  position: relative;
+  display: block;
+  height: 5px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--input);
+}
+.stat-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--stat-color, var(--primary));
+}
+.stat-championDamage {
+  --stat-color: #d1495b;
+}
+.stat-damageTaken {
+  --stat-color: #64748b;
+}
+.stat-cs {
+  --stat-color: #7c4dbd;
+}
+.stat-goldEarned {
+  --stat-color: #e3a008;
+}
+.stat-visionScore {
+  --stat-color: #0e9f8e;
+}
+.stat-objectiveDamage {
+  --stat-color: #93b4f5;
+}
+.stat-bar .turret {
+  background: var(--primary);
+}
+.records .kda b {
+  font-size: 13px;
+  font-weight: 700;
+}
+.records .kda .deaths {
+  color: var(--danger);
+}
+.score-toggle {
+  display: block;
+  min-height: 0;
+  margin: -6px -10px;
+  padding: 6px 10px;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-weight: 400;
+}
+.score-toggle:hover,
+.score-toggle[aria-expanded="true"] {
+  background: var(--primary-soft);
+}
+.score-toggle small {
+  white-space: nowrap;
+}
+.records tr.expanded td {
+  border-bottom-color: transparent;
+}
+.records .breakdown-row td,
+.records tbody .breakdown-row:hover td:first-child {
+  position: static;
+  padding: 0;
+  background: var(--surface);
+  box-shadow: none;
+}
+.records .breakdown-row:hover {
+  background: none;
+}
+/* The panel keeps the visible width while the wide table scrolls sideways. */
+.team-panel .table-scroll {
+  container-type: inline-size;
+}
+.breakdown {
+  position: sticky;
+  left: 0;
+  width: 100cqw;
+  max-width: 100%;
+  padding: 4px 20px 20px;
+}
+.breakdown-guide {
+  margin: 0 0 12px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+  color: var(--secondary-text);
+}
+.breakdown-guide strong {
+  margin-right: 8px;
+  color: var(--text);
+}
+.breakdown dl {
+  display: grid;
+  gap: 8px;
+  max-width: 760px;
+  margin: 0;
+}
+.breakdown dl > div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.breakdown dt {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.breakdown dt small,
+.breakdown dd small {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.breakdown dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px 62px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.breakdown dd strong {
+  text-align: right;
+  font-size: 13px;
+}
+.breakdown dd small {
+  text-align: right;
+}
+.breakdown .track {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--input);
+}
+.breakdown .track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 6px;
+  background: var(--primary);
+}
+.breakdown .below .track i {
+  background: #9aa7ba;
+}
+.breakdown .track::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+  opacity: 0.55;
+}
+@media (max-width: 600px) {
+  .breakdown {
+    padding: 4px 14px 16px;
+  }
+  .breakdown dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .breakdown dt {
+    justify-content: flex-start;
+  }
+  .breakdown dd {
+    grid-template-columns: minmax(0, 1fr) 42px 56px;
   }
 }
