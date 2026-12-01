@@ -123,6 +123,8 @@
 - [docs/superpowers/decisions/2026-11-27-operator-ux.md](superpowers/decisions/2026-11-27-operator-ux.md) — 2026-11-27, 현재: [docs/spec.md](spec.md)
 - [docs/validation/2026-11-27-operator-ux-report.md](validation/2026-11-27-operator-ux-report.md) — 2026-11-27, 현재: [docs/status.md](status.md)
 - [docs/validation/2026-11-27-riot-key-change-report.md](validation/2026-11-27-riot-key-change-report.md) — 2026-11-27, 현재: [docs/status.md](status.md)
+- [docs/superpowers/decisions/2026-12-01-pretendard-font.md](superpowers/decisions/2026-12-01-pretendard-font.md) — 2026-12-01, 현재: [docs/spec.md](spec.md)
+- [docs/validation/2026-12-01-pretendard-font-report.md](validation/2026-12-01-pretendard-font-report.md) — 2026-12-01, 현재: [docs/status.md](status.md)
 
 ## 보존한 과거 기록 구간
 
